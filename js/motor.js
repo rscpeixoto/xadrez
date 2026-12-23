@@ -67,7 +67,7 @@ class Pos{
   legais(cap){const l=this.l;return this.gera(cap).filter(m=>{this.faz(m);const ok=!this.xeque(l);this.volta();return ok})}
   acha(u){return this.legais().find(m=>uci(m)==u||(u.length==4&&uci(m)==u+'q'))||0}
   /* joga de verdade (com histórico para repetição) */
-  joga(u){const m=typeof u=='string'?this.acha(u):u;if(!m)return null;const r={san:this.san(m),uci:uci(m),de:nome(de(m)),para:nome(para(m)),cap:!!(this.b[para(m)]||flag(m)==F_EP),roque:flag(m)==F_RO,prom:prom(m),peca:this.b[de(m)]&7,cor:this.l};
+  joga(u){const m=typeof u=='string'?this.acha(u):u;if(!m)return null;const r={san:this.san(m),uci:uci(m),de:nome(de(m)),para:nome(para(m)),cap:!!(this.b[para(m)]||flag(m)==F_EP),roque:flag(m)==F_RO,prom:prom(m),ep:flag(m)==F_EP,tomou:flag(m)==F_EP?1:this.b[para(m)]&7,peca:this.b[de(m)]&7,cor:this.l};
     this.faz(m);this.hist.push(this.zl+'|'+this.zh);r.xeque=this.xeque();return r}
   desfaz(){if(this.u.length){this.volta();this.hist.pop()}}
   san(m){const s=de(m),q=para(m),t=this.b[s]&7,f=flag(m);let o;

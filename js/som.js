@@ -1,0 +1,50 @@
+/* Sons, músicas originais e vozes. Tudo é gerado na hora pelo navegador, sem arquivos. */
+let AC,gFx,gMus;
+function audio(){if(AC)return AC;try{AC=new(self.AudioContext||webkitAudioContext)();gFx=AC.createGain();gMus=AC.createGain();gMus.gain.value=0;const c=AC.createDynamicsCompressor();gFx.connect(c);gMus.connect(c);c.connect(AC.destination)}catch(e){AC=null}return AC}
+const nota=(f,t=0,d=.14,tp='triangle',v=.16,f2=0,g=gFx)=>{if(!audio())return;try{g=g||gFx;const o=AC.createOscillator(),n=AC.createGain(),a=AC.currentTime+t;o.type=tp;o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+d);n.gain.setValueAtTime(.0001,a);n.gain.exponentialRampToValueAtTime(v,a+.012);n.gain.exponentialRampToValueAtTime(.0005,a+d);o.connect(n).connect(g);o.start(a);o.stop(a+d+.03)}catch(e){}};
+const SONS={move:()=>nota(320,0,.07,'sine',.25),cap:()=>{nota(210,0,.1,'square',.1);nota(150,.05,.12,'square',.09)},xeque:()=>{nota(660,0,.1);nota(880,.1,.16)},certo:()=>[523,659,784].forEach((f,i)=>nota(f,i*.08,.2)),errado:()=>{nota(240,0,.16,'sine');nota(190,.12,.22,'sine')},estrela:()=>{nota(988,0,.1);nota(1319,.08,.22)},gema:()=>{nota(1568,0,.12,'sine',.12);nota(2093,.09,.25,'sine',.1)},festa:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>nota(f,i*.11,.26)),triste:()=>[392,349,311].forEach((f,i)=>nota(f,i*.18,.3,'sine')),toque:()=>nota(520,0,.04,'sine',.1)};
+const mudo=()=>!!DB.mudo;
+const som=n=>{if(!mudo()&&(!P()||P().cfg.som))SONS[n]()};
+/* o jeitinho de cada mascote: um som curto antes de falar */
+const BICHO={dino:()=>{nota(150,0,.28,'sawtooth',.07,95);nota(190,.05,.24,'square',.03,110)},espaco:()=>{nota(880,0,.06,'square',.04);nota(1320,.08,.06,'square',.04);nota(990,.16,.09,'square',.04)},medieval:()=>{nota(300,0,.16,'sawtooth',.05,520);nota(520,.15,.18,'sawtooth',.05,240)},floresta:()=>{nota(420,0,.18,'sine',.12,380);nota(420,.26,.32,'sine',.12,350)},mar:()=>[0,.09,.17].forEach((t,i)=>nota(380+i*140,t,.09,'sine',.11,760+i*160)),imperios:()=>{nota(260,0,.4,'sawtooth',.06,620)},classico:()=>{for(let i=0;i<5;i++)nota(720-i*70,i*.06,.07,'triangle',.09,620-i*60)},sombra:()=>nota(120,0,.5,'sawtooth',.06,70)};
+const bicho=m=>{if(!mudo()&&(!P()||P().cfg.som))(BICHO[m]||BICHO.classico)()};
+
+/* ---------- vozes ---------- */
+const JEITO={dino:[1.35,1],espaco:[.75,1.02],medieval:[.9,1],floresta:[1.15,.92],mar:[1.5,1.03],imperios:[.7,.92],classico:[.95,.94],sombra:[.5,.88]};
+const NOME_SAN={R:'rei',D:'dama',T:'torre',B:'bispo',C:'cavalo'};
+/* transforma "Cxe5+" em "cavalo captura em e5, xeque" */
+const falado=t=>t.replace(/\bO-O-O\b/g,'roque grande').replace(/\bO-O\b/g,'roque pequeno').replace(/\b([RDTBC])([a-h]?[1-8]?)(x?)([a-h][1-8])(\+|#)?/g,(_,p,o,x,c,f)=>`${NOME_SAN[p]} ${x?'captura em ':''}${c}${f=='#'?', xeque-mate':f=='+'?', xeque':''}`).replace(/\b([a-h])x([a-h][1-8])(=([DTBC]))?(\+|#)?/g,(_,a,c,q,n,f)=>`peão captura em ${c}${n?' e vira '+NOME_SAN[n]:''}${f=='#'?', xeque-mate':f=='+'?', xeque':''}`).replace(/\b([a-h][1-8])=([DTBC])/g,(_,c,n)=>`${c} e vira ${NOME_SAN[n]}`).replace(/([a-h][1-8])\+/g,'$1, xeque').replace(/([a-h][1-8])#/g,'$1, xeque-mate');
+let falando=null,espFala=null,solto=false;
+function voz(t,forca,m){if(!('speechSynthesis'in self)||mudo()||(!forca&&P()&&!P().cfg.voz))return;if(!solto){espFala=[t,forca,m];return}
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(falado(t)),v=speechSynthesis.getVoices(),j=JEITO[m||P()?.tema||'dino']||[1,1];u.lang='pt-BR';const vz=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang));if(vz)u.voice=vz;u.pitch=j[0];u.rate=j[1];falando=u;const fim=()=>{if(falando===u){falando=null;volMus()}};u.onend=u.onerror=fim;setTimeout(fim,1500+t.length*110);volMus();setTimeout(()=>{if(falando===u)speechSynthesis.speak(u)},70)}catch(e){falando=null}}
+const cala=()=>{falando=null;espFala=null;try{speechSynthesis.cancel()}catch(e){}volMus()};
+/* celulares só liberam som depois do primeiro toque na tela */
+function solta(){if(audio()&&AC.state!='running')AC.resume?.().catch?.(()=>{});if(!solto){solto=true;if('speechSynthesis'in self&&!mudo())try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}if(espFala){const f=espFala;espFala=null;setTimeout(()=>{if(!falando)voz(...f)},350)}}musica()}
+for(const e of['pointerup','keydown','touchend'])addEventListener(e,solta,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cala();AC?.suspend?.()}else if(solto){AC?.resume?.();musica()}});
+
+/* ---------- músicas: uma melodia original por mundo ----------
+   mel: compassos com uma nota por tempo (0-9,a-e = graus da escala, - segura, . pausa) · ac: grau do acorde de cada compasso */
+const MUS={
+ dino:{b:108,r:60,e:[0,2,4,5,7,9,11],ac:[0,3,4,0,5,3,4,0],mel:['0.2.4.2.','3.5.7-5.','4.6.8.6.','7.4.2---','9.7.5.4.','5.3.5.7.','6.4.6.8.','7---0---'],t:'triangle',bx:'sine',arp:0,bat:1},
+ espaco:{b:76,r:57,e:[0,2,3,5,7,9,10],ac:[0,5,3,4,0,5,6,0],mel:['4---7---','9---7-5-','7---5---','4-------','2---4---','5---7-9-','8---6---','7-------'],t:'sine',bx:'triangle',arp:2,bat:0},
+ medieval:{b:112,r:62,e:[0,2,3,5,7,9,10],ac:[0,6,0,4,0,6,4,0],mel:['4-4567','6-5432','4-3210','1-----','4-4567','8-6765','4-5321','0-----'],t:'square',bx:'triangle',arp:0,bat:2},
+ floresta:{b:88,r:67,e:[0,2,4,5,7,9,11],ac:[0,5,3,4,0,5,3,0],mel:['4--2--0-','5--4--2-','3-5-7-5-','4-------','7--4--2-','9--7--5-','5-4-3-1-','0-------'],t:'sine',bx:'sine',arp:1,bat:0},
+ mar:{b:92,r:53,e:[0,2,4,5,7,9,11],ac:[0,3,0,4,5,3,4,0],mel:['7-4-2-','9-7-5-','4---7-','8-----','9-b-9-','7-5-3-','4-6-8-','7-----'],t:'sine',bx:'triangle',arp:1,bat:0},
+ imperios:{b:96,r:52,e:[0,1,4,5,7,8,10],ac:[0,0,1,0,3,1,6,0],mel:['4-5-4321','2--1--0-','1-2-3-5-','4-------','7-8-7654','5--4--2-','6-5-3-1-','0-------'],t:'triangle',bx:'sine',arp:0,bat:3},
+ classico:{b:80,r:63,e:[0,2,4,5,7,9,11],ac:[0,5,1,4,0,3,4,0],mel:['2-4-7-6-','5---4---','3-5-8-7-','6-------','7-9-b-9-','a---7-5-','6-4-3-1-','0-------'],t:'triangle',bx:'sine',arp:2,bat:0}};
+let mT=null,mId='',mPos=0,mProx=0,mVolta=0;
+const volMus=()=>{if(!AC||!gMus)return;const p=P(),c=p?p.cfg.musica:'baixa',v=mudo()||!c?0:(c=='alta'?1.7:.85)*(falando?.3:1)*(document.body.classList.contains('foco')&&p?.7:1);gMus.gain.cancelScheduledValues(AC.currentTime);gMus.gain.setTargetAtTime(v,AC.currentTime,.12)};
+const quer=()=>solto&&!document.hidden&&!mudo()&&(!P()||!!P().cfg.musica);
+function musica(){volMus();if(!quer()){clearInterval(mT);mT=null;return}const id=document.documentElement.dataset.mundo||'dino';if(id!=mId){mId=id;mPos=0;mVolta=0;mProx=0}if(!mT&&audio()){mProx=0;mT=setInterval(toca,120)}}
+function toca(){if(!quer()){clearInterval(mT);mT=null;return}if(AC.state!='running')return;const m=MUS[mId],pas=30/m.b;if(mProx<AC.currentTime)mProx=AC.currentTime+.08;
+ while(mProx<AC.currentTime+.5){const n=m.mel[0].length,c=Math.floor(mPos/n)%8,i=mPos%n,t=mProx-AC.currentTime,hz=(g,o=0)=>440*2**((m.r+o*12+12*Math.floor(g/7)+m.e[((g%7)+7)%7]-69)/12),N=(f,d,tp,v,f2)=>nota(f,t,d,tp,v,f2,gMus);const ac=m.ac[c],passo=mVolta%4;
+  /* melodia descansa em uma de cada quatro voltas, para não cansar */
+  if(passo!=2){const l=m.mel[c],x=l[i];if(x!='-'&&x!='.'){let d=1;while(l[i+d]=='-')d++;N(hz(parseInt(x,16),passo==3?1:0),pas*d*.95+.12,m.t,m.t=='square'?.035:.1)}}
+  if(i==0)N(hz(ac,-2),pas*n*.8,m.bx,.13);if(i==n/2)N(hz(ac+(n==6?4:4),-2),pas*n*.35,m.bx,.08);
+  if(m.arp&&i%(m.arp==1?2:1)==0)N(hz(ac+[0,2,4,7,4,2,4,2][i%8]),pas*1.6,'sine',.032);else if(!m.arp&&i%2==1)for(const k of[2,4])N(hz(ac+k,-1),pas*.6,'triangle',.028);
+  if(m.bat==1){if(i%4==0)N(120,.12,'sine',.12,60);if(i%4==2||i==7)N(230,.06,'sine',.06,170)}if(m.bat==2&&(i==0||i==3||i==4))N(i?180:110,.09,'sine',.09,70);if(m.bat==3){if(i==0||i==3)N(95,.16,'sine',.14,55);if(i==2||i==5||i==6)N(300,.05,'triangle',.05,240)}
+  mProx+=pas;if(++mPos>=n*8){mPos=0;mVolta++}}}
+function trocaSom(){DB.mudo=!DB.mudo;if(DB.mudo)cala();else{solta();SONS.estrela()}musica();try{localStorage.setItem(CHAVE,JSON.stringify(DB))}catch(e){}$$('[data-som]').forEach(b=>b.outerHTML=btSom());aviso(DB.mudo?'Silencioso ligado: sem música, vozes e efeitos.':'Som ligado!')}
+const btSom=()=>`<button class="redondo" data-som aria-pressed="${mudo()}" aria-label="${mudo()?'Ligar o som':'Deixar no silencioso'}">${ico(mudo()?'mudo':'som')}</button>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-som]'))trocaSom()});

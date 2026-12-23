@@ -5,7 +5,7 @@ ROTAS.desafios=()=>{const p=P(),op=(m,ic,t,d)=>`<button class="cartao" data-m="$
 function escolhe(f,alvo){const p=P();let l=PROBLEMAS.filter(f),n=l.filter(x=>!p.prob.feitos.includes(x[0]));if(n.length<3)n=l;n=n.map(x=>[Math.abs(x[3]-alvo),x]).sort((a,b)=>a[0]-b[0]).slice(0,14);return n.length?sorteia(n)[1]:null}
 ROTAS.treino=arg=>{foco();const p=P(),t=T,[modo,sub]=arg.split('-'),terr=modo=='terr'?IMPERIOS.find(x=>x.id==sub):null;const total={dia:5,previ:5,terr:3}[modo]||0;let feito=0,vidas=3,serie=0;const volta=terr?'mapa':'desafios';
  const nome={dia:'Treino de 5',previ:'Adivinhe a resposta',vidas:'Três corações'}[modo]||(terr?terr.n:TEMAS_P[sub]||'Desafio');
- app.innerHTML=`<header class="topo"><button class="redondo" data-ir="${volta}" aria-label="Sair">${ico('x')}</button><h1 style="font-size:23px">${nome}</h1><span id="st"></span></header><div class="jogo"><div><div id="tab"></div></div><div class="pilha"><div id="fala"></div><div id="acao" class="pilha"></div></div></div>`;
+ app.innerHTML=`<header class="topo">${navs()}<h1 class="curto">${nome}</h1><span id="st"></span>${btSom()}</header><div class="jogo"><div><div id="tab"></div></div><div class="pilha"><div id="fala"></div><div id="acao" class="pilha"></div></div></div>`;
  const cor='<svg viewBox="0 0 24 24" class="C"><path d="M12 21C4 15 2 11 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-2 7-10 13z"/></svg>';
  const st=()=>{$('#st').innerHTML=modo=='vidas'||terr?`<span class="linha" style="flex-wrap:nowrap"><b class="sobre">${feito}${total?'/'+total:''}</b><span class="vidas" role="img" aria-label="${vidas} corações">${[1,2,3].map(i=>cor.replace('"C"',i>vidas?'"off"':'""')).join('')}</span></span>`:`<b class="sobre">${total?feito+'/'+total:feito+' certos'}</b>`};
  const fala=(x,c='',e='')=>{$('#fala').innerHTML=diz(p.tema,x,c,e);voz(x)};
@@ -19,8 +19,8 @@ ROTAS.treino=arg=>{foco();const p=P(),t=T,[modo,sub]=arg.split('-'),terr=modo=='
   const errou=async(m)=>{erros++;som('errado');fala(m||frase('erro')+' '+obj,'ruim','triste');if((modo=='vidas'||terr)&&erros){vidas--;st();if(!vidas){trava=true;tab.setas([[ms[i],'#1f8a4c']]);await espera(1300);return vivo(t)&&final(false)}}bt()};
   async function tocou(q){if(trava)return;
    if(modo=='previ'){if(q==Motor.casa(ms[i].slice(2,4))){trava=true;tab.setas([]);mv1();acabou(true)}else{tab.marca({perigo:[q],ult:tab.m.ult});errou('Essa casa não dá. Ele está em xeque? Para onde ainda pode ir?')}return}
-   const o=pos.b[q],ul=tab.m.ult;if(o&&(o>>3)==pos.l&&q!=sel){sel=q;som('toque');tab.marca({sel,ult:ul});return}if(sel<0)return;if(q==sel){sel=-1;tab.marca({ult:ul});return}
-   const l=pos.legais().filter(m=>Motor.de(m)==sel&&Motor.para(m)==q);if(!l.length){tab.treme();som('errado');fala(porque(pos,sel,q),'ruim','pensa');return}
+   const o=pos.b[q],ul=tab.m.ult;if(o&&(o>>3)==pos.l&&q!=sel){const oc=sel>=0&&ocupada(pos,sel,q);if(oc)fala(oc,'','pensa');sel=q;som('toque');tab.marca({sel,ult:ul});return}if(sel<0){fala((o?'Essa peça é do adversário. ':'Toque primeiro na peça que você quer mover. ')+obj,'','pensa');return}if(q==sel){sel=-1;tab.marca({ult:ul});return}
+   const l=pos.legais().filter(m=>Motor.de(m)==sel&&Motor.para(m)==q);if(!l.length){tab.treme();som('errado');fala(porque(pos,sel,q,tab),'ruim','pensa');return}
    let m=l[0];if(l.length>1){const v=await promove(pos.l);if(!v||!vivo(t))return;m=l.find(x=>Motor.uci(x).endsWith(v))}const u=Motor.uci(m),mate=pos.san(m).endsWith('#');sel=-1;
    if(u==ms[i]||mate){trava=true;ms[i]=u;if(mate)ms.length=i+1;mv1();if(i>=ms.length)return acabou(true);fala('Isso! Continue...','bom');await espera(700);if(!vivo(t))return;mv1();if(i>=ms.length)return acabou(true);trava=false;fala('E agora?','','pensa')}
    else{trava=true;pos.joga(m);tab.set(pos);tab.marca({ult:[Motor.de(m),q]});await errou();await espera(750);if(!vivo(t)||!vidas)return;pos.desfaz();tab.set(pos);tab.marca({ult:ul});trava=false}}

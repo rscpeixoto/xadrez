@@ -22,5 +22,3 @@ class Tab{
  treme(){this.el.classList.remove('treme');void this.el.offsetWidth;this.el.classList.add('treme')}}
 /* escolha da promoção */
 async function promove(cor){const v=await janela(`<h2>O peão chegou! Vira o quê?</h2><div class="premios">${[5,4,3,2].map(t=>`<button class="redondo" style="width:78px;height:78px;border-radius:20px;background:var(--escura)" data-v="${' pnbrqk'[t]}" aria-label="${NOMEP[t]}"><span style="width:66px">${svgPeca(' pnbrqk'[t],cor,P()?.cfg.rosto)}</span></button>`).join('')}</div>`,[]);return v}
-/* por que o lance não vale */
-function porque(pos,de,para){const b=pos.b[de],t=b&7;if(pos.gera().some(m=>Motor.de(m)==de&&Motor.para(m)==para))return pos.xeque()?'Seu rei está em xeque! Resolva isso primeiro.':'Assim o seu rei ficaria em xeque. Não pode!';if(t==6&&Math.abs((de&7)-(para&7))==2&&de>>4==para>>4)return'O roque não está liberado agora.';return COMO[t]}

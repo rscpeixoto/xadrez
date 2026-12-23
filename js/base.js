@@ -1,5 +1,5 @@
 /* Dados salvos, sons, voz, festa e utilidades. Os dados ficam só neste aparelho. */
-const VERSAO='1.1',CHAVE='profxadrez.dados',DADOS_V=1;
+const VERSAO='1.2',CHAVE='profxadrez.dados',DADOS_V=2;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sorteia=a=>a[Math.random()*a.length|0],novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),espera=ms=>new Promise(r=>setTimeout(r,ms)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -7,9 +7,9 @@ const hoje=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 const noClaude=!!(self.claude&&self.claude.hot)||/claude/.test(location.hostname);
 let DB={v:DADOS_V,perfis:[],ativo:null,copas:[],cartas:[]},guardaOk=true;
 /* Versões futuras: acrescente aqui um passo por versão, sem apagar campos antigos. */
-function migra(d){if(!d||typeof d!='object')return null;d.v=d.v||1;d.perfis=Array.isArray(d.perfis)?d.perfis.filter(x=>x&&x.id&&x.nome).map(completa):[];d.copas=Array.isArray(d.copas)?d.copas:[];d.cartas=Array.isArray(d.cartas)?d.cartas:[];if(!d.perfis.some(p=>p.id==d.ativo))d.ativo=d.perfis[0]?.id||null;return d}
+function migra(d){if(!d||typeof d!='object')return null;const de=d.v||1;d.perfis=Array.isArray(d.perfis)?d.perfis.filter(x=>x&&x.id&&x.nome).map(completa):[];d.copas=Array.isArray(d.copas)?d.copas:[];d.cartas=Array.isArray(d.cartas)?d.cartas:[];if(!d.perfis.some(p=>p.id==d.ativo))d.ativo=d.perfis[0]?.id||null;/* v2: vozes ligadas por padrão, agora que existe o botão silencioso */if(de<2)d.perfis.forEach(p=>p.cfg.voz=true);d.v=Math.max(de,DADOS_V);return d}
 function completa(p){const b={id:'',nome:'',idade:8,gen:'x',cor:'#1f74d6',tema:'dino',layout:'aventura',nivel:0,ini:0,aulas:{},prob:{},xp:0,gemas:0,conq:{},terr:[],dias:{},partidas:[],bot:0,copas:0,semDica:0,vit:0,emp:0,der:0,cfg:{},aberta:null,criado:hoje(),at:0},o={...b,...p};
- o.prob={r:[450,650,900,1200][o.nivel]||450,n:0,ok:0,seq:0,seqMax:0,previ:0,vidas:0,feitos:[],...o.prob};o.cfg={som:true,voz:o.idade<7,ritual:o.idade<13?'guiado':'confirma',rosto:o.idade<13,dicas:3,mov:true,...o.cfg};if(!TEMAS[o.tema])o.tema='dino';if(!/^#[0-9a-f]{6}$/i.test(o.cor))o.cor='#1f74d6';return o}
+ o.prob={r:[450,650,900,1200][o.nivel]||450,n:0,ok:0,seq:0,seqMax:0,previ:0,vidas:0,feitos:[],...o.prob};o.cfg={som:true,voz:true,musica:'baixa',ritual:o.idade<13?'guiado':'confirma',rosto:o.idade<13,dicas:3,mov:true,...o.cfg};if(!TEMAS[o.tema])o.tema='dino';if(!/^#[0-9a-f]{6}$/i.test(o.cor))o.cor='#1f74d6';return o}
 function le(){try{const t=localStorage.getItem(CHAVE);if(t)DB=migra(JSON.parse(t))||DB}catch(e){guardaOk=false}}
 function salva(){if(P())P().at=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(DB));guardaOk=true}catch(e){if(guardaOk){guardaOk=false;aviso('Não consegui salvar neste navegador. Faça um backup em Eu.')}}}
 const P=()=>DB.perfis.find(p=>p.id==DB.ativo);
@@ -17,17 +17,11 @@ const G=(t,p=P())=>t.replace(/\{([^{}|]*)\|([^{}|]*)\|([^{}|]*)\}/g,(_,m,f,x)=>p
 const frase=k=>G(sorteia(FRASES[k]));
 const LET_PT={K:'R',Q:'D',R:'T',B:'B',N:'C'},pt=s=>s.replace(/[KQRBN]/g,x=>LET_PT[x]);
 /* aparência */
-function pinta(tema,cor){const t=TEMAS[tema]||TEMAS.dino,r=document.documentElement.style;for(const k in t.v)r.setProperty('--'+k,t.v[k]);r.setProperty('--tit',`'${t.f}'`);r.setProperty('--cor',cor);r.setProperty('--corT',tintaDe(cor));$('meta[name=theme-color]').content=t.v.fundo}
+function pinta(tema,cor){const t=TEMAS[tema]||TEMAS.dino,r=document.documentElement.style;for(const k in t.v)r.setProperty('--'+k,t.v[k]);r.setProperty('--tit',`'${t.f}'`);r.setProperty('--cor',cor);r.setProperty('--corT',tintaDe(cor));$('meta[name=theme-color]').content=t.v.fundo;document.documentElement.dataset.mundo=TEMAS[tema]?tema:'dino'}
 function vestir(){const p=P();pinta(p?.tema||'dino',p?.cor||'#1f74d6');document.body.classList.toggle('parado',p?!p.cfg.mov:false)}
-/* sons sintetizados */
-let AC;const nota=(f,t=0,d=.14,tp='triangle',v=.16)=>{try{AC=AC||new(self.AudioContext||webkitAudioContext)();if(AC.state=='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+t;o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,a);g.gain.exponentialRampToValueAtTime(.001,a+d);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+d)}catch(e){}};
-const SONS={move:()=>nota(320,0,.07,'sine',.25),cap:()=>{nota(210,0,.1,'square',.1);nota(150,.05,.12,'square',.09)},xeque:()=>{nota(660,0,.1);nota(880,.1,.16)},certo:()=>[523,659,784].forEach((f,i)=>nota(f,i*.08,.2)),errado:()=>{nota(240,0,.16,'sine');nota(190,.12,.22,'sine')},estrela:()=>{nota(988,0,.1);nota(1319,.08,.22)},gema:()=>{nota(1568,0,.12,'sine',.12);nota(2093,.09,.25,'sine',.1)},festa:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>nota(f,i*.11,.26)),triste:()=>[392,349,311].forEach((f,i)=>nota(f,i*.18,.3,'sine')),toque:()=>nota(520,0,.04,'sine',.1)};
-const som=n=>{if(!P()||P().cfg.som)SONS[n]()};
-function voz(t,forca){if(!('speechSynthesis'in self)||(!forca&&!P()?.cfg.voz))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();u.lang='pt-BR';u.voice=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null;u.rate=.96;u.pitch=1.08;speechSynthesis.speak(u)}catch(e){}}
-const cala=()=>{try{speechSynthesis.cancel()}catch(e){}};
 /* mascote falando */
-const diz=(m,t,c='',est='')=>`<div class="diz">${mascote(m,est)}<div class="balao ${c}"><span>${esc(t)}</span><button data-fala="${esc(t)}" aria-label="Ouvir">${ico('som')}</button></div></div>`;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-fala]');if(b)voz(b.dataset.fala,true)});
+const diz=(m,t,c='',est='')=>`<div class="diz">${mascote(m,est)}<div class="balao ${c}"><span>${esc(t)}</span><button data-fala="${esc(t)}" data-m="${m}" aria-label="Ouvir de novo">${ico('som')}</button></div></div>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fala]');if(!b)return;if(mudo())return aviso('O jogo está no silencioso. Toque no alto-falante lá em cima para ligar.');voz(b.dataset.fala,true,b.dataset.m)});
 /* avisos e janelas */
 function aviso(t,ic=''){const d=document.createElement('div');d.className='aviso';d.innerHTML=ic+`<span>${esc(t)}</span>`;$('#avisos').append(d);setTimeout(()=>d.remove(),3600)}
 let fechaDlg;function janela(html,bts=[],{fixa}={}){return new Promise(r=>{const d=$('#dlg');if(d.open){d.close();fechaDlg&&fechaDlg(null)}d.innerHTML=`<div class="pilha">${html}<div class="linha">${bts.map((b,i)=>`<button class="bt ${b[2]||''}" data-i="${i}">${b[0]}</button>`).join('')}</div></div>`;
