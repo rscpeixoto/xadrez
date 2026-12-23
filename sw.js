@@ -1,5 +1,5 @@
 /* Mude VERSAO a cada atualização: o aplicativo baixa os arquivos novos e mantém os dados salvos. */
-const VERSAO='xadrez-1.0';
+const VERSAO='xadrez-1.1';
 const ARQ=['./','index.html','estilo.css','manifest.webmanifest','js/motor.js','js/conteudo.js','js/arte.js','js/problemas.js','js/mapa.js','js/base.js','js/tabuleiro.js','js/telas.js','js/partida.js','js/desafios.js','js/copa.js','js/inicio.js','icons/icone-180.png','icons/icone-192.png','icons/icone-512.png','fonts/andika-latin-400-normal.woff2','fonts/andika-latin-700-normal.woff2','fonts/lilita-one-latin-400-normal.woff2','fonts/righteous-latin-400-normal.woff2','fonts/grenze-gotisch-latin-700-normal.woff2','fonts/chewy-latin-400-normal.woff2','fonts/fredoka-latin-600-normal.woff2','fonts/cinzel-latin-700-normal.woff2','fonts/fraunces-latin-600-normal.woff2'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(VERSAO).then(c=>c.addAll(ARQ.map(u=>new Request(u,{cache:'reload'})))).then(()=>self.skipWaiting())));
 /* apaga só os caches antigos do xadrez, nunca os de outros sites da mesma conta */

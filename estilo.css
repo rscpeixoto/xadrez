@@ -104,3 +104,4 @@ body.parado *,body.parado *::before,body.parado *::after{animation-duration:.01s
 @media(max-width:380px){body{font-size:16px}.no{width:132px}}
 [hidden]{display:none!important}.aviso .est{width:34px;height:34px;flex:none}.jogador .cap:not(:empty){background:#ffffffb0;border-radius:9px;padding:2px 9px 2px 4px}
 @media(min-width:900px){.palco:not(.baixo){height:min(52vh,clamp(320px,33vw,460px))}}
+.casas .alvo.cheio::after{inset:0;border-radius:0;background:color-mix(in srgb,var(--cor) 45%,transparent);box-shadow:inset 0 0 0 5px var(--cor);animation:luz 1.2s infinite}

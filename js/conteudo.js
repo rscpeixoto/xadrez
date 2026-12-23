@@ -131,7 +131,7 @@ const UNIDADES=[
  {id:'prever',n:'Ver o futuro',ic:'q',p:[
   {f:'Pensar à frente é imaginar assim: eu jogo, ele responde, eu jogo de novo.',fen:'7k/8/8/8/8/8/R7/1R4K1 w - - 0 1',set:['a2a7','h8g8','b1b8']},
   {toque:['g8'],txt:'A torre fechou a fileira 7. Vez das pretas: para onde o rei PRECISA ir?',fen:'7k/R7/8/8/8/8/8/1R4K1 b - - 0 1',ok:'Só existe um lance. Quando ele só tem uma resposta, você enxerga o futuro!'},
-  {linha:'a2a7 h8g8 b1b8',lado:0,txt:'Mate em dois! Comece fechando a fileira 7 com a torre de a2.',fen:'7k/8/8/8/8/8/R7/1R4K1 w - - 0 1',ok:'Você planejou dois lances e deu mate.',dica:'Depois que o rei andar, use a outra torre na última fileira.'}],
+  {linha:'a2a7 h8g8 b1b8',lado:0,txt:'Mate em dois! Comece fechando a fileira 7 com a torre de a2.',fen:'7k/8/8/8/8/8/R7/1R4K1 w - - 0 1',ok:'Você planejou dois lances e deu mate.',dica:'Comece com uma torre, não com o rei. Leve a torre de a2 até a7: o rei preto fica preso na fileira 8.'}],
   mais:'Xeques, capturas e ameaças limitam as respostas do adversário. Por isso é mais fácil calcular começando por eles.'}
 ]},
 {id:'u4',nome:'Golpes secretos',desc:'Táticas que ganham partidas',cor:3,aulas:[

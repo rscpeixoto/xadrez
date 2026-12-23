@@ -62,27 +62,35 @@ ROTAS.aula=id=>{const a=AULAS.find(x=>x.id==id);if(!a)return ir('inicio');foco()
  const fala=(x,c='',e='')=>{$('#fala').innerHTML=diz(p.tema,x,c,e);voz(x)},acao=$('#acao');
  const segue=(txt)=>{acao.innerHTML=`<button class="bt gde larga" id="seg">${txt||'Continuar'}</button>`;$('#seg').onclick=()=>{som('toque');i++;i<a.p.length?passo():fim()};$('#seg').focus({preventScroll:true})};
  const certo=m=>{som('certo');fala(m||frase('acerto'),'bom','feliz');segue()};
- const errado=m=>{erros++;som('errado');fala(m||frase('erro'),'ruim','triste')};
+ let tarefaTx='';const tarefa=()=>{if(tarefaTx&&!$('#trf')&&!$('#seg')){const d=document.createElement('div');d.id='trf';d.className='painel';d.innerHTML='<b>Sua tarefa:</b> '+esc(tarefaTx);acao.prepend(d)}};
+ const errado=m=>{erros++;som('errado');fala(m||frase('erro'),'ruim','triste');tarefa()};
  function passo(){const s=a.p[i],tx=s.f||s.txt||s.quiz;$$('.progresso i').forEach((e,k)=>e.classList.toggle('f',k<=i));$('#tab').innerHTML='';const pos=new Motor.Pos(s.fen||INI);let sel=-1,trava=false,tent=0;acao.innerHTML='';const lado=s.lado||0;
-  let alvos=s.estrelas?s.estrelas.split(' ').map(Motor.casa):[],n=0;const minimo=s.estrelas?menorCaminho(s.fen,alvos):0;let idx=0;const seq=s.linha?s.linha.split(' '):[];
+  let alvos=s.estrelas?s.estrelas.split(' ').map(Motor.casa):[],n=0;const minimo=s.estrelas?menorCaminho(s.fen,alvos):0;let idx=0;const seq=s.linha?s.linha.split(' '):[];tarefaTx=s.f?'':tx;
+  /* linhas que terminam em mate aceitam qualquer caminho que dê mate no mesmo número de lances */
+  let faltam=0,livre=false,nivel=0,andou=0;const fimMate=(()=>{const z=new Motor.Pos(s.fen||INI);for(const u of seq){if(z.l==lado)faltam++;z.joga(u)}return seq.length>0&&z.fim()=='mate'})();
+  const serveMate=u=>{const z=new Motor.Pos(pos.fen());z.joga(u);const f=z.fim(),r=faltam-1;return f=='mate'||(r>0&&!f&&Motor.pensa(z.fen(),{ms:400,prof:2*r+1}).v<=-(Motor.MATE-2*r))};
+  const valeLance=m=>{const S=pos.san(m);return s.lance=='#'?S.endsWith('#'):s.lance=='+'?/[+#]$/.test(S):s.lance.includes(Motor.uci(m))};
+  const solucao=()=>s.linha?(livre?Motor.pensa(pos.fen(),{ms:300}).uci:seq[idx]):Motor.uci(pos.legais().find(valeLance));
+  /* ajuda em degraus: dica, peça certa, seta */
+  const guia=()=>{nivel++;if(nivel==1&&s.dica&&!andou)return s.dica;if(nivel<2)nivel=2;const u=solucao(),d=u.slice(0,2),q=Motor.casa(d),e=['','o peão','o cavalo','o bispo','a torre','a dama','o rei'][pos.b[q]&7];sel=-1;if(nivel==2){tab.marca({alvo:[q]});return`Mova ${e} que está em ${d}. Para onde deve ir?`}tab.marca({alvo:[q]});tab.setas([[u]]);return`Siga a seta: leve ${e} de ${d} para ${u.slice(2,4)}.`};
   const tab=new Tab($('#tab'),{lado,toque:tocou});tab.podeArrastar=q=>!trava&&(s.estrelas||s.lance||s.linha)&&pos.b[q]&&(pos.b[q]>>3)==pos.l;tab.set(pos,alvos);
   if(s.cas)tab.marca({alvo:s.cas.map(Motor.casa)});if(s.set)tab.setas(s.set.map(u=>[u]));fala(tx);
-  const dica=()=>{if(!s.dica)return;const b=document.createElement('button');b.className='bt claro peq';b.innerHTML=ico('dica')+'Me dá uma dica';b.onclick=()=>{fala(s.dica);b.remove()};acao.append(b)};
+  const dica=()=>{if(!s.lance&&!s.linha&&!s.dica)return;const b=document.createElement('button');b.className='bt claro peq';b.innerHTML=ico('dica')+'Me dá uma dica';b.onclick=()=>{if(trava)return;if(s.toque)fala(s.dica);else fala(guia(),'','pensa');tarefa()};acao.append(b)};
   if(s.f)segue(i?'':'Vamos lá');else dica();
   if(s.quiz){acao.innerHTML=`<div class="ops">${s.ops.map((o,k)=>`<button class="bt claro gde" data-o="${k}">${o}</button>`).join('')}</div>`;$$('[data-o]').forEach(b=>b.onclick=()=>{if(trava)return;if(+b.dataset.o==s.certa){trava=true;b.classList.add('certa');setTimeout(()=>vivo(t)&&certo(s.ok),500)}else{b.classList.add('errada');b.disabled=true;errado()}})}
-  async function auto(){while(idx<seq.length&&pos.l!=lado){trava=true;await espera(650);if(!vivo(t))return;const r=pos.joga(seq[idx++]);tab.set(pos);som(r.cap?'cap':'move');tab.marca({ult:[Motor.casa(r.de),Motor.casa(r.para)]})}trava=false;if(idx>=seq.length){trava=true;await espera(400);vivo(t)&&certo(s.ok)}}
+  async function auto(){if(livre){trava=true;if(pos.fim()=='mate'){await espera(400);vivo(t)&&certo(s.ok);return}await espera(650);if(!vivo(t))return;const r=pos.joga(Motor.pensa(pos.fen(),{ms:250}).uci);tab.set(pos);som(r.cap?'cap':'move');tab.marca({ult:[Motor.casa(r.de),Motor.casa(r.para)]});trava=false;return}while(idx<seq.length&&pos.l!=lado){trava=true;await espera(650);if(!vivo(t))return;const r=pos.joga(seq[idx++]);tab.set(pos);som(r.cap?'cap':'move');tab.marca({ult:[Motor.casa(r.de),Motor.casa(r.para)]})}trava=false;if(idx>=seq.length){trava=true;await espera(400);vivo(t)&&certo(s.ok)}}
   if(s.linha)auto();
   async function tocou(q){if(trava||s.f||s.quiz)return;
    if(s.toque){if(s.toque.includes(Motor.nome(q))){trava=true;tab.marca({alvo:[q]});certo(s.ok)}else{tent++;tab.marca({perigo:[q]});errado(`Essa é a casa ${Motor.nome(q)}. ${tent>1&&s.dica?s.dica:'Tente de novo!'}`)}return}
    const o=pos.b[q];if(o&&(o>>3)==pos.l&&q!=sel){sel=q;som('toque');tab.marca({sel});return}if(sel<0)return;if(q==sel){sel=-1;tab.marca({});return}
-   let ms=pos.legais().filter(m=>Motor.de(m)==sel&&Motor.para(m)==q);if(!ms.length){tab.treme();const m=porque(pos,sel,q);som('errado');fala(m,'ruim','pensa');return}
+   let ms=pos.legais().filter(m=>Motor.de(m)==sel&&Motor.para(m)==q);if(!ms.length){tab.treme();const m=porque(pos,sel,q);som('errado');fala(m,'ruim','pensa');tarefa();return}
    let m=ms[0];if(ms.length>1){const v=await promove(pos.l);if(!v)return;m=ms.find(x=>Motor.uci(x).endsWith(v))}const u=Motor.uci(m),d=sel;sel=-1;
    if(s.estrelas){n++;pos.joga(m);pos.l=0;pos.ep=-1;pos.hash();alvos=alvos.filter(x=>x!=q);tab.set(pos,alvos);tab.marca({ult:[d,q]});
     if(!alvos.length){som('estrela');trava=true;const bom=n<=minimo;if(!bom)erros+=.5;certo(bom?`Perfeito! ${n} lances, o caminho mais curto.`:`Conseguiu em ${n} lances. Dá para fazer em ${minimo}!`)}
     else{som(alvos.includes(q)?'estrela':'move');if((pos.b[q]&7)==1&&!pos.legais().length||n>minimo+7){errado('Ficou sem caminho. Vamos recomeçar!');await espera(900);vivo(t)&&passo()}}return}
-   if(s.lance){const S=pos.san(m),ok=s.lance=='#'?S.endsWith('#'):s.lance=='+'?/[+#]$/.test(S):s.lance.includes(u);const r=pos.joga(m);tab.set(pos);tab.marca({ult:[d,q]});som(r.cap?'cap':'move');
-    if(ok){trava=true;await espera(350);vivo(t)&&certo(s.ok)}else{trava=true;tent++;errado(tent>1&&s.dica?s.dica:frase('erro'));await espera(800);if(!vivo(t))return;pos.desfaz();tab.set(pos);tab.marca({});trava=false}return}
-   if(s.linha){if(u==seq[idx]){const r=pos.joga(m);idx++;tab.set(pos);tab.marca({ult:[d,q]});som(r.cap?'cap':'move');auto()}else{tent++;tab.treme();errado(s.dica&&tent>1?s.dica:'Esse lance é possível, mas o plano aqui é outro. Tente de novo!')}}}}
+   if(s.lance){const ok=valeLance(m);const r=pos.joga(m);tab.set(pos);tab.marca({ult:[d,q]});som(r.cap?'cap':'move');
+    if(ok){trava=true;await espera(350);vivo(t)&&certo(s.ok)}else{trava=true;tent++;errado('Esse lance é permitido, mas não resolve a tarefa. Tente outro!');await espera(800);if(!vivo(t))return;pos.desfaz();tab.set(pos);tab.marca({});if(tent>1)fala(guia(),'ruim','pensa');trava=false}return}
+   if(s.linha){if(livre?serveMate(u):u==seq[idx]||(fimMate&&serveMate(u)&&(livre=true))){const r=pos.joga(m);idx++;faltam--;nivel=0;andou=1;tab.setas([]);tab.set(pos);tab.marca({ult:[d,q]});som(r.cap?'cap':'move');auto()}else{tent++;tab.treme();tab.marca({});errado(tent>1?guia():'Esse lance é permitido, mas não resolve a tarefa. Tente outro!')}}}}
  async function fim(){const st=erros<1?3:erros<3?2:1,ant=p.aulas[a.id]||0,novo=!ant;p.aulas[a.id]=Math.max(ant,st);conta('aulas');ganha(novo?20+st*5:8);salva();festa(st==3);som('festa');const ix=AULAS.indexOf(a),pr=AULAS[ix+1];voz(frase('aula'));
   const r=await janela(`<div class="pilha centro">${mascote(p.tema,'feliz')}<div class="tresest">${[1,2,3].map(s=>est(s<=st)).join('')}</div><h2>${frase('aula')}</h2>${a.mais&&(p.idade>=13||p.nivel>1)?`<p class="peqtxt" style="text-align:left"><b>Para ir além.</b> ${a.mais}</p>`:''}</div>`,pr?[['Início',0,'claro'],['Próxima aula',1]]:[['Início',0]],{fixa:true});conquistas();if(r)ir('aula-'+pr.id);else ir('inicio')}
  passo()};
