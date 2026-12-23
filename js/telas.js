@@ -10,6 +10,7 @@ const ir=(r,sub)=>{if(location.hash.slice(1)==r)mostra();else if(sub)location.re
 const NAV=[['inicio','casa','Início'],['jogar','jogar','Jogar'],['desafios','desafio','Desafios'],['copa','taca','Copas'],['eu','eu','Eu']];
 function mostra(){T++;clearInterval(girar);cala();antesSair=null;let h='inicio';try{h=decodeURIComponent(location.hash.slice(1))||'inicio'}catch(e){}anota(h);vestir();
  if(h.startsWith('j=')&&typeof recebeCarta=='function'){recebeCarta(h.slice(2));return}
+ if(P()&&h=='inicio'&&sessionCarta){const c=sessionCarta;sessionCarta=null;recebeCarta(c);return}
  if(!P()&&h!='novo'){DB.perfis.length?telaPerfis():telaNovo();return}
  const[r,...a]=h.split('-');const f=ROTAS[r]||ROTAS.inicio;document.body.classList.remove('foco');nav.hidden=false;nav.innerHTML=NAV.map(([k,i,n])=>`<button data-ir="${k}" class="${k==r||(!ROTAS[r]&&k=='inicio')?'on':''}"${k==r?' aria-current="page"':''}>${ico(i)}${n}</button>`).join('');f(a.join('-'));scrollTo(0,0);musica()}
 const foco=()=>{document.body.classList.add('foco');nav.hidden=true};
