@@ -8,7 +8,9 @@ async function volta(casa){if(antesSair&&!await antesSair())return;antesSair=nul
 const navs=()=>`<button class="redondo" data-volta aria-label="Voltar à página anterior">${ico('volta')}</button><button class="redondo" data-casa aria-label="Ir para a página inicial">${ico('casa')}</button>`;
 const ir=(r,sub)=>{if(location.hash.slice(1)==r)mostra();else if(sub)location.replace('#'+r);else location.hash=r};
 const NAV=[['inicio','casa','Início'],['jogar','jogar','Jogar'],['desafios','desafio','Desafios'],['copa','taca','Copas'],['eu','eu','Eu']];
-function mostra(){T++;clearInterval(girar);cala();antesSair=null;let h='inicio';try{h=decodeURIComponent(location.hash.slice(1))||'inicio'}catch(e){}anota(h);vestir();
+/* versão nova já baixada: recarrega só no Início, onde nada se perde */
+let novaVersao=false;const naHome=()=>P()&&/^#?(inicio)?$/.test(location.hash)&&!$('#dlg').open;
+function mostra(){if(novaVersao&&naHome()&&!sessionCarta){novaVersao=false;return location.reload()}T++;clearInterval(girar);cala();antesSair=null;let h='inicio';try{h=decodeURIComponent(location.hash.slice(1))||'inicio'}catch(e){}anota(h);vestir();
  if(h.startsWith('j=')&&typeof recebeCarta=='function'){recebeCarta(h.slice(2));return}
  if(P()&&h=='inicio'&&sessionCarta){const c=sessionCarta;sessionCarta=null;recebeCarta(c);return}
  if(!P()&&h!='novo'){DB.perfis.length?telaPerfis():telaNovo();return}
