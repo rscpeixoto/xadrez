@@ -3,15 +3,17 @@ let T=0;const vivo=t=>t===T,app=$('#app'),nav=$('#nav');const ROTAS={};
 /* caminho percorrido, para o botão Voltar */
 let pilha=[],antesSair=null;const passageira=r=>/^(partida|revisao)$/.test(r)&&!J;
 const tipo=r=>r.split('-')[0];
-function anota(h){if(h.startsWith('j='))return;const k=pilha.length;if(h=='inicio'){pilha=['inicio'];return}if(pilha[k-1]==h)return;if(pilha[k-2]==h){pilha.pop();return}if(k&&tipo(pilha[k-1])==tipo(h)&&['aula','treino'].includes(tipo(h)))pilha[k-1]=h;else pilha.push(h);if(pilha.length>40)pilha.splice(1,1)}
+function anota(h){if(/^[jv]=/.test(h))return;const k=pilha.length;if(h=='inicio'){pilha=['inicio'];return}if(pilha[k-1]==h)return;if(pilha[k-2]==h){pilha.pop();return}if(k&&tipo(pilha[k-1])==tipo(h)&&['aula','treino'].includes(tipo(h)))pilha[k-1]=h;else pilha.push(h);if(pilha.length>40)pilha.splice(1,1)}
 async function volta(casa){if(antesSair&&!await antesSair())return;antesSair=null;if(casa){J=null;return ir('inicio')}pilha.pop();while(pilha.length&&passageira(pilha[pilha.length-1]))pilha.pop();const a=pilha[pilha.length-1]||'inicio';ir(a)}
 const navs=()=>`<button class="redondo" data-volta aria-label="Voltar à página anterior">${ico('volta')}</button><button class="redondo" data-casa aria-label="Ir para a página inicial">${ico('casa')}</button>`;
 const ir=(r,sub)=>{if(location.hash.slice(1)==r)mostra();else if(sub)location.replace('#'+r);else location.hash=r};
 const NAV=[['inicio','casa','Início'],['jogar','jogar','Jogar'],['desafios','desafio','Desafios'],['copa','taca','Copas'],['eu','eu','Eu']];
 /* versão nova já baixada: recarrega só no Início, onde nada se perde */
 let novaVersao=false;const naHome=()=>P()&&/^#?(inicio)?$/.test(location.hash)&&!$('#dlg').open;
-function mostra(){if(novaVersao&&naHome()&&!sessionCarta){novaVersao=false;return location.reload()}T++;clearInterval(girar);cala();antesSair=null;let h='inicio';try{h=decodeURIComponent(location.hash.slice(1))||'inicio'}catch(e){}anota(h);vestir();
+function mostra(){if(novaVersao&&naHome()&&!sessionCarta&&!sessionSala){novaVersao=false;return location.reload()}T++;clearInterval(girar);cala();antesSair=null;let h='inicio';try{h=decodeURIComponent(location.hash.slice(1))||'inicio'}catch(e){}anota(h);vestir();
  if(h.startsWith('j=')&&typeof recebeCarta=='function'){recebeCarta(h.slice(2));return}
+ if(h.startsWith('v=')){entraSala(h.slice(2));return}
+ if(P()&&h=='inicio'&&sessionSala){const c=sessionSala;sessionSala=null;entraSala(c);return}
  if(P()&&h=='inicio'&&sessionCarta){const c=sessionCarta;sessionCarta=null;recebeCarta(c);return}
  if(!P()&&h!='novo'&&h!='ajuda'){DB.perfis.length?telaPerfis():telaNovo();return}
  const[r,...a]=h.split('-');const f=ROTAS[r]||ROTAS.inicio;document.body.classList.remove('foco');nav.hidden=false;nav.innerHTML=NAV.map(([k,i,n])=>`<button data-ir="${k}" class="${k==r||(!ROTAS[r]&&k=='inicio')?'on':''}"${k==r?' aria-current="page"':''}>${ico(i)}${n}</button>`).join('');f(a.join('-'));scrollTo(0,0);musica()}
