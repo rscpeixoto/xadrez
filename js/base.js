@@ -1,5 +1,5 @@
 /* Dados salvos, sons, voz, festa e utilidades. Os dados ficam só neste aparelho. */
-const VERSAO='1.5',CHAVE='profxadrez.dados',DADOS_V=2;
+const VERSAO='1.5.1',CHAVE='profxadrez.dados',DADOS_V=2;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sorteia=a=>a[Math.random()*a.length|0],novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),espera=ms=>new Promise(r=>setTimeout(r,ms)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
