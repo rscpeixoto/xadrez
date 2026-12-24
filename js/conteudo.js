@@ -251,6 +251,9 @@ const BOTS=[null,
  {n:'Faísca',m:'medieval',d:'Dragão esperto. Castiga cada descuido.'},
  {n:'Mestre Tito',m:'classico',d:'Cavalo veterano. Calcula vários lances à frente.'},
  {n:'Rei Sombra',m:'sombra',d:'O chefão final. Pensa fundo e não perdoa.'}];
+/* nível de cada adversário, na ordem de BOTS */
+const GRAU=[null,'Muito fácil','Fácil','Tranquilo','Médio','Desafiador','Difícil','Muito difícil','Chefão'];
+const nivelBot=n=>`<span class="nivel"><b>Nível ${n}</b> ${GRAU[n]}<i aria-hidden="true">${GRAU.slice(1).map((_,i)=>`<u${i<n?' class="on"':''}></u>`).join('')}</i></span>`;
 
 const TREINOS=[
  {id:'peoes',n:'Batalha de peões',d:'Só peões. Quem promover primeiro vence.',fen:'8/pppppppp/8/8/8/8/PPPPPPPP/8 w - - 0 1',meta:'promover',nv:3,ic:'p'},
