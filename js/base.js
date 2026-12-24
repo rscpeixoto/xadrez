@@ -1,11 +1,11 @@
 /* Dados salvos, sons, voz, festa e utilidades. Os dados ficam só neste aparelho. */
-const VERSAO='1.8',CHAVE='profxadrez.dados',DADOS_V=2;
+const VERSAO='1.8.1',CHAVE='profxadrez.dados',DADOS_V=2;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sorteia=a=>a[Math.random()*a.length|0],novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),espera=ms=>new Promise(r=>setTimeout(r,ms)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 const hoje=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 /* endereço do banco de dados do jogo no Firebase. Vazio: save online desligado, partidas ao vivo seguem pelos outros servidores */
-const FB=self.FB_TESTE||'';
+const FB=self.FB_TESTE??'https://professor-de-xadrez-default-rtdb.firebaseio.com';
 const noClaude=!!(self.claude&&self.claude.hot)||/claude/.test(location.hostname);
 let DB={v:DADOS_V,perfis:[],ativo:null,copas:[],cartas:[],tors:[]},guardaOk=true;
 /* Versões futuras: acrescente aqui um passo por versão, sem apagar campos antigos. */
