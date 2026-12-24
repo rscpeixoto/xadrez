@@ -1,9 +1,7 @@
 /* Zequinha: pinscher branco de manchas pretas, muito musculoso. Entrega todo troféu novo. */
 /* sorteia sem repetir: só volta uma fala quando todas da lista já foram ditas neste aparelho */
-const FAL={aranha:[P_ARANHA,D_ARANHA],zeca:[P_ZECA,M_ZECA]},FLK='profxadrez.falas2';let usadas=null;
-/* sem troféu, ficam de fora as falas que falam da taça já entregue */
-const JATEM=/(este|o seu) troféu|(sua|esta) taça|troféu na boca|o troféu primeiro|você ganhou|vitória de hoje|Comemore!/i;
-function falaDe(q,piada,vazia){if(!usadas)try{usadas=JSON.parse(localStorage.getItem(FLK))||{}}catch(e){usadas={}}const l=FAL[q][piada?0:1],k=q+(piada?'p':'f');let u=Array.isArray(usadas[k])?usadas[k]:[];const pode=l.map((_,i)=>i).filter(i=>!vazia||!JATEM.test(l[i]));let r=pode.filter(i=>!u.includes(i));if(!r.length){r=pode.filter(i=>i!=u.at(-1));u=[]}const i=sorteia(r);u.push(i);usadas[k]=u;try{localStorage.setItem(FLK,JSON.stringify(usadas))}catch(e){}return l[i]}
+const FAL={aranha:[P_ARANHA,D_ARANHA],zeca:[P_ZECA,M_ZECA]},FLK='profxadrez.falas3';let usadas=null;
+function falaDe(q,piada){if(!usadas)try{usadas=JSON.parse(localStorage.getItem(FLK))||{}}catch(e){usadas={}}const l=FAL[q][piada?0:1],k=q+(piada?'p':'f');let u=Array.isArray(usadas[k])?usadas[k]:[];const pode=l.map((_,i)=>i);let r=pode.filter(i=>!u.includes(i));if(!r.length){r=pode.filter(i=>i!=u.at(-1));u=[]}const i=sorteia(r);u.push(i);usadas[k]=u;try{localStorage.setItem(FLK,JSON.stringify(usadas))}catch(e){}return l[i]}
 /* o Zequinha late antes de falar */
 function diz_(q,t){if(q!='zeca'){som('toque');return voz(t,false,q)}const eu=T;cala();bicho('zeca');setTimeout(()=>{if(eu==T)voz(t,false,'zeca')},430)}
 const zequinha=(copa='')=>{const L='#17171d',B='#fff',S='#d9dfe8';
@@ -22,7 +20,10 @@ const zequinha=(copa='')=>{const L='#17171d',B='#fff',S='#d9dfe8';
 
 /* ---------- entrega ---------- */
 let entregando=false;
-async function entrega(p,q){entregando=true;const l=[...p.trof],i=l.indexOf(q),tx=taca(q,'z').replace(/<svg[^>]*>|<\/svg>/g,''),oi=sorteia(E_ZECA);let alt=Math.random()<.5;
+async function entrega(p,q){entregando=true;
+ /* o primeiro troféu é surpresa: o Zequinha só aparece na sala, na cena da mudança */
+ if(p===P()&&!p.aranhaFoi){festa(true);som('festa');const ok=await janela(`<div class="pilha centro"><div style="width:150px;margin:auto">${taca(q,'p')}</div><h2>Seu primeiro troféu!</h2><p><b>${esc(q.nome)}</b></p><p>A aranha da sala de troféus ainda não sabe da novidade…</p></div>`,[['Levar para a sala',1]],{fixa:true});entregando=false;if(!ok)return;for(const x of p.trof)if(x.id==q.id)delete x.nv;p.at=Date.now();salva();return/^#?trofeus/.test(location.hash)?mostra():ir('trofeus')}
+ const l=[...p.trof],i=l.indexOf(q),tx=taca(q,'z').replace(/<svg[^>]*>|<\/svg>/g,''),oi=sorteia(E_ZECA);let alt=Math.random()<.5;
  const pr=janela(`<div class="entrega"><div class="cenaz"><i class="raios"></i>${zequinha(tx)}</div><h2>${p===P()?'Troféu novo!':'Troféu de '+esc(p.nome)+'!'}</h2><p class="centro"><b>${esc(q.nome)}</b><br><span class="peqtxt">${DATA(q.em)}</span></p><div class="balao" id="fz" role="status"><span></span></div><button class="bt claro larga" id="maz">Fala mais, Zequinha!</button></div>`,[['Pegar o troféu',1]],{fixa:true});
  const fala=t=>{const e=$('#fz span');if(!e)return;e.textContent=t;const z=$('.entrega .zeca');z.classList.remove('ri');void z.getBoundingClientRect();z.classList.add('ri');diz_('zeca',t)};
  som('festa');festa(true);setTimeout(()=>{if($('#fz'))fala(oi+' '+falaDe('zeca',false))},900);$('#maz').onclick=()=>{fala(falaDe('zeca',alt=!alt))};
