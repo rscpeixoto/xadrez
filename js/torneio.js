@@ -32,7 +32,8 @@ const plateia=(t,jid)=>{const l=TL?.t===t?aquiT().filter(d=>d.e==jid).map(d=>d.x
 const pendT=(t,o)=>o.jogos.filter(j=>!j.r&&(meuT(t,j.w)||meuT(t,j.b)));
 /* avisa quando nasce um jogo novo para alguém deste aparelho */
 function avisosT(t){if(!t.doc?.ini)return;const o=contaT(t),l=pendT(t,o).map(j=>j.id),nv=l.filter(i=>!(t.vistos||[]).includes(i));t.vistos=[...new Set([...(t.vistos||[]),...l])].slice(-200);if(nv.length&&!vivo(TL?.tela)){const j=o.jogos.find(j=>j.id==nv[0]),c=meuT(t,j.w)?j.b:j.w;som('estrela');aviso(nv.length>1?`${t.doc.nome}: você tem ${nv.length} jogos para fazer!`:`${t.doc.nome}: seu jogo contra ${nomeT(t,c)} está pronto!`)}premiaT(t,o)}
-function premiaT(t,o){if(!o.fim||!meuT(t,o.camp)||t.pago)return;t.pago=1;const p=DB.perfis.find(p=>p.id==t.meus[o.camp]);if(p){p.copas++;p.xp+=80;p.at=Date.now()}guardaT(t)}
+/* se o organizador corrigir um resultado, o troféu acompanha o campeão certo */
+function premiaT(t,o){let m=false;for(const i in t.meus){const p=DB.perfis.find(p=>p.id==t.meus[i]);if(!p||!partT(t,i))continue;if(o.fim&&o.camp==i){if(daTrofeu(p,trofT(t,o)))m=true}else if(tiraTrofeu(p,t.cod))m=true}if(m)guardaT(t)}
 document.addEventListener('visibilitychange',()=>{if(!TL)return;if(document.hidden)TL.manda(true);else if(Date.now()-escondeuT>12000)TL.c.refaz();else TL.manda(true);escondeuT=Date.now()});let escondeuT=Date.now();addEventListener('online',()=>TL?.c.refaz());
 
 /* ---------- criar e entrar ---------- */
@@ -66,7 +67,7 @@ ROTAS.torneio=id=>{const t=DB.tors.find(x=>x.id==id);if(!t)return ir('copa',true
    txt=o.fim?'Temos um campeão! Parabéns a todos que jogaram.':me.length?'Você tem jogo para fazer. Chame a outra pessoa e boa partida!':ag.length?'Tem jogo acontecendo agora. Que tal assistir?':fora?'O campeonato já começou. Você pode assistir aos jogos!':'Você está sem jogo por enquanto. Quando houver um, eu aviso.';
    const g=o.fim&&partT(t,o.camp),cd=(j,meu)=>`<div class="cartao jogoT"><div class="vs">${mascote(partT(t,j.w).m)}<b><span class="nj">${esc(nomeT(t,j.w))}${pt(j.w)}</span> <span class="peqtxt">x</span> <span class="nj">${esc(nomeT(t,j.b))}${pt(j.b)}</span></b>${mascote(partT(t,j.b).m)}</div><span class="peqtxt centro">${j.fase}${j.k?`, jogo ${j.k+1}`:''}. ${esc(nomeT(t,j.w))} joga de brancas.${j.k==2?' Se empatar, as pretas passam.':''}</span><div class="linha">${meu?`<button class="bt" data-jogar="${j.id}">${cartaT(t,j)?.m.length?'Continuar':'Jogar'}</button>`:''}${meu?'':`<button class="bt" data-ver="${j.id}">Assistir</button>`}${org?`<button class="bt claro peq" data-dec="${j.id}">Marcar resultado</button>`:''}</div></div>`;
    const prox=o.jogos.filter(j=>!j.r&&!me.includes(j)&&!ag.some(x=>x.j==j));
-   h=`${g?`<section class="painel pilha centro">${mascote(g.m,'feliz')}<h2>${esc(g.n)} venceu o campeonato!</h2>${medalha('k',true)}</section>`:''}
+   h=`${g?`<section class="painel pilha centro">${mascote(g.m,'feliz')}<h2>${esc(g.n)} venceu o campeonato!</h2>${medalha('k',true)}${t.meus[o.camp]==P().id?'<button class="bt" data-ir="trofeus">Ver na sala de troféus</button>':''}</section>`:''}
    ${me.length?`<h2 class="secao">Seus jogos</h2><div class="grade">${me.map(j=>cd(j,true)).join('')}</div>`:''}
    ${ag.length?`<h2 class="secao">Acontecendo agora</h2><div class="grade">${ag.map(x=>cd(x.j)).join('')}</div>`:''}
    ${o.mata?`<h2 class="secao">Mata-mata</h2>${arvoreT(t,o)}`:''}
@@ -95,7 +96,7 @@ function arvoreT(t,o){const l=(c,x,i)=>`<span class="${c.v&&c.v==x?'v':c.v?'p':'
 
 /* ---------- jogar ---------- */
 async function abreJogoT(t,j){if(!j||j.r)return;const a=meuT(t,j.w),b=meuT(t,j.b);
- if(a&&b){J=novaPartida({nomes:[nomeT(t,j.w),nomeT(t,j.b)],volta:'torneio-'+t.id,aoFim:r=>registraT(t,j,r)});return ir('partida')}
+ if(a&&b){J=novaPartida({nomes:[nomeT(t,j.w),nomeT(t,j.b)],volta:'torneio-'+t.id,pids:[t.meus[j.w],t.meus[j.b]],aoFim:r=>registraT(t,j,r)});return ir('partida')}
  const eu=a?j.w:j.b,el=a?j.b:j.w,pid=t.meus[eu];if(DB.ativo!=pid){if(!DB.perfis.some(p=>p.id==pid))return aviso('O perfil deste jogador não está neste aparelho.');DB.ativo=pid;salva();aviso('Agora joga '+P().nome+'.')}
  let c=cartaT(t,j);if(!c){c={id:'v'+novoId(),sala:salaT(t,j),tor:t.id,jid:j.id,h:a?1:0,s:0,eid:eu,meu:nomeT(t,eu),ele:nomeT(t,el),adv:el,g:0,m:[],at:Date.now()};assentos(c);DB.cartas.push(c);salva()}ir('sala-'+c.id)}
 function registraT(t,j,r){if(t.res[j.id]?.w==j.w&&t.res[j.id]?.b==j.b&&t.res[j.id].r)return;t.res[j.id]={r,w:j.w,b:j.b};guardaT(t);ligaT(t).manda();avisosT(t)}

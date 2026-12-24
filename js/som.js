@@ -10,13 +10,13 @@ const BICHO={dino:()=>{nota(150,0,.28,'sawtooth',.07,95);nota(190,.05,.24,'squar
 const bicho=m=>{if(!mudo()&&(!P()||P().cfg.som))(BICHO[m]||BICHO.classico)()};
 
 /* ---------- vozes ---------- */
-const JEITO={dino:[1.35,1],espaco:[.75,1.02],medieval:[.9,1],floresta:[1.15,.92],mar:[1.5,1.03],imperios:[.7,.92],classico:[.95,.94],sombra:[.5,.88]};
+const JEITO={dino:[1.35,1],espaco:[.75,1.02],medieval:[.9,1],floresta:[1.15,.92],mar:[1.5,1.03],imperios:[.7,.92],classico:[.95,.94],sombra:[.5,.88],aranha:[1.6,1.05]};
 const NOME_SAN={R:'rei',D:'dama',T:'torre',B:'bispo',C:'cavalo'};
 /* transforma "Cxe5+" em "cavalo captura em e5, xeque" */
 const falado=t=>t.replace(/\bO-O-O\b/g,'roque grande').replace(/\bO-O\b/g,'roque pequeno').replace(/\b([RDTBC])([a-h]?[1-8]?)(x?)([a-h][1-8])(\+|#)?/g,(_,p,o,x,c,f)=>`${NOME_SAN[p]} ${x?'captura em ':''}${c}${f=='#'?', xeque-mate':f=='+'?', xeque':''}`).replace(/\b([a-h])x([a-h][1-8])(=([DTBC]))?(\+|#)?/g,(_,a,c,q,n,f)=>`peão captura em ${c}${n?' e vira '+NOME_SAN[n]:''}${f=='#'?', xeque-mate':f=='+'?', xeque':''}`).replace(/\b([a-h][1-8])=([DTBC])/g,(_,c,n)=>`${c} e vira ${NOME_SAN[n]}`).replace(/([a-h][1-8])\+/g,'$1, xeque').replace(/([a-h][1-8])#/g,'$1, xeque-mate');
 let falando=null,espFala=null,solto=false,tocando=[],gVoz;
 /* vozes gravadas: [quem grava, pequeno ajuste de tom] para cada mascote */
-const DUBLA={dino:['dora',1.06],mar:['dora',1.03],floresta:['dora',1],espaco:['alex',1.04],medieval:['alex',1],imperios:['alex',.94],classico:['alex',.97],sombra:['alex',.9]},PASTA='vozes/1/';
+const DUBLA={dino:['dora',1.06],mar:['dora',1.03],floresta:['dora',1],espaco:['alex',1.04],medieval:['alex',1],imperios:['alex',.94],classico:['alex',.97],sombra:['alex',.9],aranha:['dora',1.16]},PASTA='vozes/1/';
 const clipes=new Map;
 function clipe(v,k){const u=PASTA+v+'/'+k+'.mp3';if(!clipes.has(u)){if(clipes.size>120)clipes.delete(clipes.keys().next().value);const q=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((r,j)=>AC.decodeAudioData(b,r,j)));q.catch(()=>clipes.delete(u));clipes.set(u,q)}return clipes.get(u)}
 const natural=()=>!noClaude&&(!P()||P().cfg.tipo!='aparelho');

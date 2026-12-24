@@ -1,6 +1,6 @@
 /* Partida do aplicativo */
 le();ligaMotor();if('speechSynthesis'in self)speechSynthesis.getVoices();
-if(P())conta('v');mostra();if(P())sincroniza(P());
+trofeusAntigos();if(P())conta('v');mostra();if(P())sincroniza(P());
 /* campeonato em andamento: liga em segundo plano para avisar quando houver jogo */
 if(P()&&!noClaude&&!TL){const t=[...DB.tors].sort((a,b)=>b.at-a.at)[0];if(t&&Date.now()-t.at<12096e5&&!(t.doc?.ini&&contaT(t).fim))ligaT(t)}
 try{navigator.storage?.persist?.()}catch(e){}
