@@ -1,0 +1,27 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "s": {
+      "$k": {
+        ".read": "$k.length == 32",
+        ".write": "$k.length == 32 && !newData.exists()",
+        "$d": {
+          ".write": "$k.length == 32 && $d.length <= 24",
+          ".validate": "newData.child('v').isString() && newData.child('v').val().length < 900000 && newData.child('t').val() == now"
+        }
+      }
+    },
+    "r": {
+      "$k": {
+        ".read": "$k.length == 32",
+        "$d": {
+          ".write": "$k.length == 32 && $d.length <= 24",
+          "$x": {
+            ".validate": "($x == 'e' || $x == 'b') && newData.isString() && newData.val().length < 40000"
+          }
+        }
+      }
+    }
+  }
+}
