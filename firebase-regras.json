@@ -22,6 +22,25 @@
           }
         }
       }
+    },
+    "k": {
+      ".read": true,
+      "$i": {
+        ".write": "$i.length == 16 && newData.parent().parent().child('kx').child($i).child('n').val() == now",
+        ".validate": "newData.child('n').isString() && newData.child('n').val().length > 0 && newData.child('n').val().length <= 18 && newData.child('m').isString() && newData.child('m').val().length <= 12 && newData.child('v').isNumber() && newData.child('v').val() >= 0 && newData.child('v').val() < 100000 && newData.child('e').isNumber() && newData.child('e').val() >= 0 && newData.child('e').val() < 100000 && newData.child('d').isNumber() && newData.child('d').val() >= 0 && newData.child('d').val() < 100000 && newData.child('t').isNumber() && newData.child('t').val() >= 0 && newData.child('t').val() < 100000 && newData.child('p').val() == newData.child('v').val() * 3 + newData.child('e').val() * 2 && newData.child('u').val() == now",
+        "$o": {
+          ".validate": "$o == 'n' || $o == 'm' || $o == 'v' || $o == 'e' || $o == 'd' || $o == 't' || $o == 'p' || $o == 'u'"
+        }
+      }
+    },
+    "kx": {
+      "$i": {
+        ".write": "$i.length == 16 && newData.exists() && (!data.exists() || data.child('s').val() == newData.child('s').val())",
+        ".validate": "newData.child('s').isString() && newData.child('s').val().length == 32 && newData.child('n').val() == now",
+        "$o": {
+          ".validate": "$o == 's' || $o == 'n'"
+        }
+      }
     }
   }
 }

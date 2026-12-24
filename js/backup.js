@@ -17,7 +17,7 @@ function mescla(a,b){const novo=(b.at||0)>=(a.at||0)?b:a,velho=novo===b?a:b,num=
  r.conq={...a.conq};for(const k in b.conq)if(!r.conq[k]||b.conq[k]<r.conq[k])r.conq[k]=b.conq[k];r.terr=[...new Set([...a.terr,...b.terr])];
  r.dias={...a.dias};for(const d in b.dias){const x={...r.dias[d]},y=b.dias[d];for(const k in y)x[k]=Array.isArray(y[k])?[...new Set([...(x[k]||[]),...y[k]])]:typeof y[k]=='number'?Math.max(num(x[k]),y[k]):y[k];r.dias[d]=x}
  const tm={};for(const x of[...(a.tors||[]),...(b.tors||[])])if(x&&/^T\w{8}$/.test(x.c)&&/^\w{1,20}$/.test(x.i)&&!tm[x.c])tm[x.c]={c:x.c,i:x.i};r.tors=Object.values(tm);
- for(const k of['xp','gemas','bot','copas','semDica','vit','emp','der'])r[k]=Math.max(num(a[k]),num(b[k]));mesclaPlc(a,b,r);
+ for(const k of['xp','gemas','bot','copas','semDica','vit','emp','der'])r[k]=Math.max(num(a[k]),num(b[k]));mesclaPlc(a,b,r);{/* a mesma linha no ranking para os dois aparelhos */const k=[a.rk,b.rk].filter(x=>x&&/^\w{8,24}$/.test(x.i)&&/^\w{16,40}$/.test(x.s)).sort((x,y)=>x.i<y.i?-1:1);if(k[0])r.rk=k[0];if(k[1]&&k[1].i!=k[0].i)tiraRk({rk:k[1]})}
  const p=num(a.prob.n)>num(b.prob.n)?a.prob:b.prob;r.prob={...p,feitos:[...new Set([...(a.prob.feitos||[]),...(b.prob.feitos||[])])]};for(const k of['ok','seqMax','previ','vidas'])r.prob[k]=Math.max(num(a.prob[k]),num(b.prob[k]));
  if(a.prob.recs||b.prob.recs){r.prob.recs={...a.prob.recs};for(const k in b.prob.recs)r.prob.recs[k]=Math.max(num(r.prob.recs[k]),num(b.prob.recs[k]))}
  const v=new Set;r.partidas=[...a.partidas,...b.partidas].filter(x=>{const k=JSON.stringify(x);return!v.has(k)&&v.add(k)}).sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0).slice(-80);r.at=Math.max(a.at||0,b.at||0);return r}
