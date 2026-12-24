@@ -7,5 +7,5 @@ const esc_=/[?&]demo\b/.test(location.search)?'atualizar.html?demo':'atualizar.h
  const v=(await(await fetch('sw.js?t='+Date.now(),{cache:'no-store'})).text()).match(/VERSAO='(xadrez-[\d.]+)'/)[1];
  if(navigator.serviceWorker&&self.caches){const r=await navigator.serviceWorker.register('sw.js');await r.update().catch(()=>{});const fim=Date.now()+45000;
   while(!((await caches.keys()).includes(v)&&r.active&&!r.installing&&!r.waiting)){if(Date.now()>fim)throw 0;await pausa(500)}await pausa(600)}
- location.replace(/[?&]demo\b/.test(location.search)?'./?demo':'./')}catch(e){t.innerHTML='A versão nova ainda não chegou inteira. Confira a internet e <a href="'+esc_+'">tente de novo</a> em alguns minutos.'}})()
+ location.replace(/[?&]demo\b/.test(location.search)?'./demo/':'./')}catch(e){t.innerHTML='A versão nova ainda não chegou inteira. Confira a internet e <a href="'+esc_+'">tente de novo</a> em alguns minutos.'}})()
 </script></body></html>

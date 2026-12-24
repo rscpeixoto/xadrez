@@ -1,10 +1,10 @@
-/* Demonstração (endereço com ?demo): jogadores e troféus de mentira, em separado do progresso de verdade. Recomeça a cada abertura. */
+/* Demonstração (pasta demo/): jogadores e troféus de mentira, em separado do progresso de verdade. Recomeça a cada abertura. */
 const COPASD=[['Copa das Férias','mata',['Bia','Caio','Duda']],['Torneio dos Dinossauros','grupos',['Bia','Caio','Duda','Nina','Tom','Lara','Gael']],['Copa de Natal','pontos',['Caio']],['Desafio dos Reis','grupos',['Bia','Caio','Duda','Nina','Tom']],['Copa Relâmpago','mata',['Duda','Tom','Nina']]];let iDemo=0;
 const trofD=(dias,nv)=>{const[nome,fmt,adv]=COPASD[iDemo%COPASD.length];return{id:'demo'+iDemo++,nome,fmt,adv,em:Date.now()-dias*864e5,...(nv?{nv:1}:{})}};
 function dadosDemo(){iDemo=0;const j=(id,nome,tema,vit,emp,der)=>({id,nome,idade:18,tema,layout:'direto',vit,emp,der,xp:40*vit});const v=j('d1','Visitante','dino',14,3,5);v.trof=[];return{v:DADOS_V,ativo:'d1',perfis:[v,j('d2','Bia','mar',12,4,6),j('d3','Caio','espaco',9,2,8),j('d4','Duda','floresta',5,5,7)],copas:[],cartas:[],tors:[]}}
 const painelDemo=n=>`<section class="painel"><div class="linha"><button class="bt" id="dnovo">${n?'Ganhar outro troféu':'Ganhar o primeiro troféu'}</button>${n?'<button class="bt claro" id="drever">Rever a saída da aranha</button><button class="bt claro" id="dtroca">Voltar à sala vazia</button>':''}</div></section>`;
 function ligaDemo(){const p=P();$('#dnovo').onclick=()=>{const q=trofD(0,1);p.trof.push(q);entrega(p,q)};if($('#dtroca')){$('#dtroca').onclick=()=>{p.trof=[];mostra()};$('#drever').onclick=()=>{scrollTo(0,0);cenaMudanca(p,p.trof.at(-1),true)}}}
-if(DEMO){if(!location.hash)history.replaceState(null,'',location.search+'#trofeus');
- const f=document.createElement('div');f.className='faixa-demo';f.innerHTML='<span>Demonstração</span><button>Voltar ao meu jogo</button>';f.lastChild.onclick=()=>{location.href='./'};document.body.prepend(f);
- /* o toque em "Começar" também libera o som, que os navegadores bloqueiam até a primeira ação */
- addEventListener('load',()=>{entregando=true;janela('<h2>Demonstração</h2><p>Primeiro, a sala vazia, com a aranha zombando. Depois, ganhe um troféu e veja o que acontece! Os jogadores e as taças são de mentira, e o seu progresso não muda.</p>',[['Começar',1]],{fixa:true}).then(()=>{entregando=false;pendente()})})}
+if(DEMO){if(!location.hash)history.replaceState(null,'','#trofeus');
+ const f=document.createElement('div');f.className='faixa-demo';f.innerHTML='<span>Demonstração</span><button>Ir para o jogo</button>';f.lastChild.onclick=()=>{location.href='../'};document.body.prepend(f);
+ /* o primeiro toque também libera o som, que os navegadores bloqueiam até alguém tocar na tela */
+ addEventListener('load',()=>{entregando=true;janela('<h2>Demonstração</h2><p>Aqui tudo é de mentira: jogadores, pontos e taças. Nada do jogo de verdade muda. O que você quer ver?</p>',[['A sala cheia, com o Zequinha',1],['A sala vazia, com a aranha',2,'claro']],{fixa:true}).then(q=>{entregando=false;const p=P();if(q==1){p.trof=[60,45,33,21,12,5].map(d=>trofD(d));p.copas=6;p.aranhaFoi=1}if(q)ir('trofeus',true),mostra()})})}

@@ -1,5 +1,6 @@
+if(/[?&]demo\b/.test(location.search)&&!self.XDEMO)location.replace('demo/');
 /* Dados salvos, sons, voz, festa e utilidades. Os dados ficam só neste aparelho. */
-const VERSAO='1.11',DEMO=/[?&]demo\b/.test(location.search),/* a demonstração usa outra gaveta: o progresso de verdade não é lido nem alterado */CHAVE=DEMO?'profxadrez.demo':'profxadrez.dados',DADOS_V=2;
+const VERSAO='1.12',DEMO=!!self.XDEMO,/* a demonstração mora em demo/, um endereço só dela */RAIZ=DEMO?'../':'',/* a demonstração usa outra gaveta: o progresso de verdade não é lido nem alterado */CHAVE=DEMO?'profxadrez.demo':'profxadrez.dados',DADOS_V=2;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sorteia=a=>a[Math.random()*a.length|0],novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),espera=ms=>new Promise(r=>setTimeout(r,ms)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -10,8 +11,8 @@ const noClaude=!!(self.claude&&self.claude.hot)||/claude/.test(location.hostname
 let DB={v:DADOS_V,perfis:[],ativo:null,copas:[],cartas:[],tors:[]},guardaOk=true;
 /* Versões futuras: acrescente aqui um passo por versão, sem apagar campos antigos. */
 function migra(d){if(!d||typeof d!='object')return null;const de=d.v||1;d.perfis=Array.isArray(d.perfis)?d.perfis.filter(x=>x&&x.id&&x.nome).map(completa):[];d.copas=Array.isArray(d.copas)?d.copas:[];d.cartas=Array.isArray(d.cartas)?d.cartas:[];d.tors=Array.isArray(d.tors)?d.tors.filter(x=>x&&x.id&&x.cod):[];if(!d.perfis.some(p=>p.id==d.ativo))d.ativo=d.perfis[0]?.id||null;/* v2: vozes ligadas por padrão, agora que existe o botão silencioso */if(de<2)d.perfis.forEach(p=>p.cfg.voz=true);d.v=Math.max(de,DADOS_V);return d}
-function completa(p){const b={id:'',nome:'',idade:8,gen:'x',cor:'#1f74d6',tema:'dino',layout:'aventura',nivel:0,ini:0,aulas:{},prob:{},xp:0,gemas:0,conq:{},terr:[],dias:{},partidas:[],bot:0,copas:0,semDica:0,vit:0,emp:0,der:0,cfg:{},aberta:null,criado:hoje(),at:0},o={...b,...p};
- o.prob={r:[450,650,900,1200][o.nivel]||450,n:0,ok:0,seq:0,seqMax:0,previ:0,vidas:0,feitos:[],...o.prob};o.cfg={som:true,voz:true,musica:'baixa',ritual:o.idade<13?'guiado':'confirma',rosto:o.idade<13,dicas:3,vidas:3,tipo:'natural',mov:true,...o.cfg};if(!TEMAS[o.tema])o.tema='dino';if(!/^#[0-9a-f]{6}$/i.test(o.cor))o.cor='#1f74d6';return o}
+function completa(p){const b={id:'',nome:'',idade:8,gen:'x',cor:'#1f74d6',tema:'dino',bicho:null,layout:'aventura',nivel:0,ini:0,aulas:{},prob:{},xp:0,gemas:0,conq:{},terr:[],dias:{},partidas:[],bot:0,copas:0,semDica:0,vit:0,emp:0,der:0,cfg:{},aberta:null,criado:hoje(),at:0},o={...b,...p};
+ o.prob={r:[450,650,900,1200][o.nivel]||450,n:0,ok:0,seq:0,seqMax:0,previ:0,vidas:0,feitos:[],...o.prob};o.cfg={som:true,voz:true,musica:'baixa',ritual:o.idade<13?'guiado':'confirma',rosto:o.idade<13,dicas:3,vidas:3,tipo:'natural',mov:true,...o.cfg};if(!TEMAS[o.tema])o.tema='dino';if(o.bicho&&!temBicho(o.bicho))o.bicho=null;if(!/^#[0-9a-f]{6}$/i.test(o.cor))o.cor='#1f74d6';return o}
 function le(){if(DEMO){DB=migra(dadosDemo());return}try{const t=localStorage.getItem(CHAVE);if(t)DB=migra(JSON.parse(t))||DB}catch(e){guardaOk=false}}
 function salva(){if(P())P().at=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(DB));guardaOk=true}catch(e){if(guardaOk){guardaOk=false;aviso('Não consegui salvar neste navegador. Faça um backup em Eu.')}}}
 const P=()=>DB.perfis.find(p=>p.id==DB.ativo);
@@ -35,7 +36,7 @@ function festa(gde){const c=$('#festa'),p=P(),tema=p?.tema||'dino';if(matchMedia
  const g=tema=='mar'?.12:.36;let t0=performance.now();(function f(t){x.clearRect(0,0,c.width,c.height);const k=(t-t0)/(gde?3800:2000);for(const a of q){a.vy+=g;a.vx*=.985;a.x+=a.vx;a.y+=a.vy;a.r+=a.vr;x.save();x.globalAlpha=lim(3-k*3,0,1);x.translate(a.x,a.y);x.rotate(a.r);x.scale(a.s,a.s);x.fillStyle=x.strokeStyle=a.c;x.beginPath();
   if(forma==0)x.fill(est);else if(forma==1){x.lineWidth=2.500;x.arc(0,0,8,0,7);x.stroke()}else if(forma==2){x.moveTo(-10,0);x.quadraticCurveTo(0,-10,10,0);x.quadraticCurveTo(0,10,-10,0);x.fill()}else if(forma==3){x.ellipse(0,4,6,5,0,0,7);x.moveTo(-5,-3);x.ellipse(-7,-4,2.500,4,-.5,0,7);x.ellipse(0,-7,2.500,4,0,0,7);x.ellipse(7,-4,2.500,4,.5,0,7);x.fill()}else if(forma==5){x.arc(0,0,8,0,7);x.fill();x.fillStyle='#0003';x.beginPath();x.arc(0,0,4.500,0,7);x.fill()}else x.fillRect(-6,-4,12,8);x.restore()}
   if(k<1)requestAnimationFrame(f);else c.hidden=true})(t0);
- if(gde){$$('.corre').forEach(e=>e.remove());const d=document.createElement('div');d.className='corre';d.innerHTML=mascote(tema);document.body.append(d);setTimeout(()=>d.remove(),3700)}}
+ if(gde){$$('.corre').forEach(e=>e.remove());const d=document.createElement('div');d.className='corre';d.innerHTML=mascote(p?bi(p):tema);document.body.append(d);setTimeout(()=>d.remove(),3700)}}
 /* motor em segundo plano, com reserva na própria página */
 let trab,pend={},seqT=0;function ligaMotor(){try{trab=new Worker('js/motor.js');trab.onmessage=e=>{const r=pend[e.data.id];delete pend[e.data.id];r&&r.r(e.data.r)};trab.onerror=e=>{e.preventDefault?.();trab=null;for(const k in pend){const q=pend[k];q.r(Motor[q.f](...q.a))}pend={}}}catch(e){trab=null}}
 const motor=(f,...a)=>new Promise(r=>{if(trab){const id=++seqT;pend[id]={r,f,a};trab.postMessage({id,f,a})}else setTimeout(()=>r(Motor[f](...a)),30)});
