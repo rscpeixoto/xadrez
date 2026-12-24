@@ -21,7 +21,7 @@ const zequinha=(copa='')=>{const L='#17171d',B='#fff',S='#d9dfe8';
 /* ---------- entrega ---------- */
 let entregando=false;
 async function entrega(p,q){entregando=true;const l=[...p.trof],i=l.indexOf(q),tx=taca(q,'z').replace(/<svg[^>]*>|<\/svg>/g,''),oi=sorteia(E_ZECA);let alt=Math.random()<.5;
- const pr=janela(`<div class="entrega"><div class="palco"><i class="raios"></i>${zequinha(tx)}</div><h2>${p===P()?'Troféu novo!':'Troféu de '+esc(p.nome)+'!'}</h2><p class="centro"><b>${esc(q.nome)}</b><br><span class="peqtxt">${DATA(q.em)}</span></p><div class="balao" id="fz" role="status"><span></span></div><button class="bt claro larga" id="maz">Fala mais, Zequinha!</button></div>`,[['Pegar o troféu',1]],{fixa:true});
+ const pr=janela(`<div class="entrega"><div class="cenaz"><i class="raios"></i>${zequinha(tx)}</div><h2>${p===P()?'Troféu novo!':'Troféu de '+esc(p.nome)+'!'}</h2><p class="centro"><b>${esc(q.nome)}</b><br><span class="peqtxt">${DATA(q.em)}</span></p><div class="balao" id="fz" role="status"><span></span></div><button class="bt claro larga" id="maz">Fala mais, Zequinha!</button></div>`,[['Pegar o troféu',1]],{fixa:true});
  const fala=t=>{const e=$('#fz span');if(!e)return;e.textContent=t;const z=$('.entrega .zeca');z.classList.remove('ri');void z.getBoundingClientRect();z.classList.add('ri');diz_('zeca',t)};
  som('festa');festa(true);setTimeout(()=>{if($('#fz'))fala(oi+' '+falaDe('zeca',false))},900);$('#maz').onclick=()=>{fala(falaDe('zeca',alt=!alt))};
  const ok=await pr;cala();entregando=false;if(!ok)return;delete q.nv;const d=p.trof.find(x=>x.id==q.id);if(d)delete d.nv;p.at=Date.now();salva();som('gema');if(p===P())/^#?trofeus/.test(location.hash)?mostra():ir('trofeus')}
