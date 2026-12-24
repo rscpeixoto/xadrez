@@ -140,3 +140,4 @@ body.parado *,body.parado *::before,body.parado *::after{animation-duration:.01s
 .brilho{opacity:.25;animation:luz 3.2s infinite}.cartao .fig .taca{width:100%;height:100%;filter:none}
 .parado .desce{animation:none;transform:translate(0,150px)}.parado .balanca{animation:none}.parado .pata,.parado .olhos,.parado .mosca,.parado .muda svg,.parado .brilho{animation:none}
 @media(prefers-reduced-motion:reduce){.desce{animation:none;transform:translate(0,150px)}.balanca,.pata,.olhos,.mosca,.muda svg,.brilho{animation:none}}
+.cena-t{width:100%;max-width:560px;margin:0 auto}.salav{max-height:none}
