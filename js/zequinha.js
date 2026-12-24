@@ -1,7 +1,9 @@
 /* Zequinha: pinscher branco de manchas pretas, muito musculoso. Entrega todo troféu novo. */
 /* sorteia sem repetir: só volta uma fala quando todas da lista já foram ditas neste aparelho */
-const FAL={aranha:[P_ARANHA,D_ARANHA],zeca:[P_ZECA,M_ZECA]},FLK='profxadrez.falas';let usadas=null;
-function falaDe(q,piada){if(!usadas)try{usadas=JSON.parse(localStorage.getItem(FLK))||{}}catch(e){usadas={}}const l=FAL[q][piada?0:1],k=q+(piada?'p':'f');let u=Array.isArray(usadas[k])?usadas[k]:[];let r=l.map((_,i)=>i).filter(i=>!u.includes(i));if(!r.length){r=l.map((_,i)=>i).filter(i=>i!=u.at(-1));u=[]}const i=sorteia(r);u.push(i);usadas[k]=u;try{localStorage.setItem(FLK,JSON.stringify(usadas))}catch(e){}return l[i]}
+const FAL={aranha:[P_ARANHA,D_ARANHA],zeca:[P_ZECA,M_ZECA]},FLK='profxadrez.falas2';let usadas=null;
+/* sem troféu, ficam de fora as falas que falam da taça já entregue */
+const JATEM=/(este|o seu) troféu|(sua|esta) taça|troféu na boca|o troféu primeiro|você ganhou|vitória de hoje|Comemore!/i;
+function falaDe(q,piada,vazia){if(!usadas)try{usadas=JSON.parse(localStorage.getItem(FLK))||{}}catch(e){usadas={}}const l=FAL[q][piada?0:1],k=q+(piada?'p':'f');let u=Array.isArray(usadas[k])?usadas[k]:[];const pode=l.map((_,i)=>i).filter(i=>!vazia||!JATEM.test(l[i]));let r=pode.filter(i=>!u.includes(i));if(!r.length){r=pode.filter(i=>i!=u.at(-1));u=[]}const i=sorteia(r);u.push(i);usadas[k]=u;try{localStorage.setItem(FLK,JSON.stringify(usadas))}catch(e){}return l[i]}
 /* o Zequinha late antes de falar */
 function diz_(q,t){if(q!='zeca'){som('toque');return voz(t,false,q)}const eu=T;cala();bicho('zeca');setTimeout(()=>{if(eu==T)voz(t,false,'zeca')},430)}
 const zequinha=(copa='')=>{const L='#17171d',B='#fff',S='#d9dfe8';
