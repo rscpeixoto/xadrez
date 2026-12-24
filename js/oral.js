@@ -1,0 +1,12 @@
+/* Do texto da tela para a fala gravada. A gravação não diz nomes nem casas que mudam a cada partida: eles aparecem na tela. */
+const PCS='peão|cavalo|bispo|torre|dama|rei',CS_='[a-h][1-8]',SAN_='(?:O-O-O|O-O|[RDTBC][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])(?:=[DTBC])?[+#]?';
+const maiu=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const frasesDe=t=>t.replace(/\s+/g,' ').replace(/\.\.\./g,'…').split(/(?<=[.!?…])\s+/).map(s=>s.trim()).filter(Boolean);
+/* tira só o nome do jogador e dos adversários */
+function semNome(s){for(const n of[P()?.nome,N?.nome,...BOTS.slice(1).map(b=>b.n)].filter(Boolean)){const e=n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');s=s.replace(new RegExp(`(peão|cavalo|bispo|torre|dama|rei) de ${e}(?![\\wÀ-ÿ])`,'g'),'$1 dele').replace(new RegExp(`^${e} (?=fez)`),'Ele ').replace(new RegExp(`^${e}, `),'').replace(new RegExp(`,? ${e}(?=[,.!?]|$)`,'g'),'')}return maiu(s.trim())}
+function semCasas(s){const r=(a,b)=>{s=s.replace(new RegExp(a,'g'),b)};
+ if(/ são \d+ (para|casas)/.test(s)||/^Lance \d+:/.test(s))return'';if(/ não é um desses movimentos\.$/.test(s))return'Isso não é um desses movimentos.';s=s.replace(/^[A-H](?=[1-8] )/,c=>c.toLowerCase());
+ r(`Mova (o|a) (${PCS}) que está em ${CS_}`,'Mova $1 $2 que está piscando');r(`: leve (o|a) (${PCS}) de ${CS_} para ${CS_}`,'');r(`\\b(o|O|a|A) (${PCS}) de ${CS_}`,'$1 $2');r(`Se sair de ${CS_}`,'Se sair');r(`o rei em ${CS_}`,'o rei');r(`^A casa ${CS_}`,'Essa casa');r(`^${CS_} (já|não)`,'Essa casa $1');r(`Essa é a casa ${CS_}`,'Não é essa casa');r(`não está em nenhuma diagonal de ${CS_}`,'não está em nenhuma diagonal dele');r(`nem na mesma fileira de ${CS_}`,'nem na mesma fileira dela');r(`ataca ${CS_}`,'ataca essa casa');r(`vai para ${CS_} e é`,'vai até lá e é');r(`há (um|uma) (${PCS}) em ${CS_}`,'há $1 $2 no meio');r(` em ${CS_}`,'');r(`(jogou|jogaram|responde|responder) ${SAN_}`,'$1');r(`: ${SAN_}(?=[.!?])`,'');return s.replace(/ ([,.!?])/g,'$1').trim()}
+const chave=s=>{let a=5381,b=52711;for(const c of s.toLowerCase().replace(/[^0-9a-zà-ÿ!?]+/g,' ').trim()){const k=c.codePointAt(0);a=(a*33^k)>>>0;b=(b*31+k)>>>0}return a.toString(36)+b.toString(36).slice(0,3)};
+/* lista de gravações para o texto, ou null se faltar alguma */
+function roteiro(t){const l=[];for(const s of frasesDe(t)){const n=semNome(s);if(!n||/^[,.!?…]+$/.test(n))continue;let k=chave(n);if(!VOZES.has(k)){const c=semCasas(n);if(!c)continue;k=chave(maiu(c));if(!VOZES.has(k)){if(self.FALTA)FALTA.add(maiu(c));return null}}l.push(k)}return l}

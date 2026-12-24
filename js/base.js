@@ -1,5 +1,5 @@
 /* Dados salvos, sons, voz, festa e utilidades. Os dados ficam só neste aparelho. */
-const VERSAO='1.3',CHAVE='profxadrez.dados',DADOS_V=2;
+const VERSAO='1.4',CHAVE='profxadrez.dados',DADOS_V=2;
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const sorteia=a=>a[Math.random()*a.length|0],novoId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),espera=ms=>new Promise(r=>setTimeout(r,ms)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -9,7 +9,7 @@ let DB={v:DADOS_V,perfis:[],ativo:null,copas:[],cartas:[]},guardaOk=true;
 /* Versões futuras: acrescente aqui um passo por versão, sem apagar campos antigos. */
 function migra(d){if(!d||typeof d!='object')return null;const de=d.v||1;d.perfis=Array.isArray(d.perfis)?d.perfis.filter(x=>x&&x.id&&x.nome).map(completa):[];d.copas=Array.isArray(d.copas)?d.copas:[];d.cartas=Array.isArray(d.cartas)?d.cartas:[];if(!d.perfis.some(p=>p.id==d.ativo))d.ativo=d.perfis[0]?.id||null;/* v2: vozes ligadas por padrão, agora que existe o botão silencioso */if(de<2)d.perfis.forEach(p=>p.cfg.voz=true);d.v=Math.max(de,DADOS_V);return d}
 function completa(p){const b={id:'',nome:'',idade:8,gen:'x',cor:'#1f74d6',tema:'dino',layout:'aventura',nivel:0,ini:0,aulas:{},prob:{},xp:0,gemas:0,conq:{},terr:[],dias:{},partidas:[],bot:0,copas:0,semDica:0,vit:0,emp:0,der:0,cfg:{},aberta:null,criado:hoje(),at:0},o={...b,...p};
- o.prob={r:[450,650,900,1200][o.nivel]||450,n:0,ok:0,seq:0,seqMax:0,previ:0,vidas:0,feitos:[],...o.prob};o.cfg={som:true,voz:true,musica:'baixa',ritual:o.idade<13?'guiado':'confirma',rosto:o.idade<13,dicas:3,mov:true,...o.cfg};if(!TEMAS[o.tema])o.tema='dino';if(!/^#[0-9a-f]{6}$/i.test(o.cor))o.cor='#1f74d6';return o}
+ o.prob={r:[450,650,900,1200][o.nivel]||450,n:0,ok:0,seq:0,seqMax:0,previ:0,vidas:0,feitos:[],...o.prob};o.cfg={som:true,voz:true,musica:'baixa',ritual:o.idade<13?'guiado':'confirma',rosto:o.idade<13,dicas:3,vidas:3,tipo:'natural',mov:true,...o.cfg};if(!TEMAS[o.tema])o.tema='dino';if(!/^#[0-9a-f]{6}$/i.test(o.cor))o.cor='#1f74d6';return o}
 function le(){try{const t=localStorage.getItem(CHAVE);if(t)DB=migra(JSON.parse(t))||DB}catch(e){guardaOk=false}}
 function salva(){if(P())P().at=Date.now();try{localStorage.setItem(CHAVE,JSON.stringify(DB));guardaOk=true}catch(e){if(guardaOk){guardaOk=false;aviso('Não consegui salvar neste navegador. Faça um backup em Eu.')}}}
 const P=()=>DB.perfis.find(p=>p.id==DB.ativo);

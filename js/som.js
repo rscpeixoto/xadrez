@@ -14,10 +14,24 @@ const JEITO={dino:[1.35,1],espaco:[.75,1.02],medieval:[.9,1],floresta:[1.15,.92]
 const NOME_SAN={R:'rei',D:'dama',T:'torre',B:'bispo',C:'cavalo'};
 /* transforma "Cxe5+" em "cavalo captura em e5, xeque" */
 const falado=t=>t.replace(/\bO-O-O\b/g,'roque grande').replace(/\bO-O\b/g,'roque pequeno').replace(/\b([RDTBC])([a-h]?[1-8]?)(x?)([a-h][1-8])(\+|#)?/g,(_,p,o,x,c,f)=>`${NOME_SAN[p]} ${x?'captura em ':''}${c}${f=='#'?', xeque-mate':f=='+'?', xeque':''}`).replace(/\b([a-h])x([a-h][1-8])(=([DTBC]))?(\+|#)?/g,(_,a,c,q,n,f)=>`peão captura em ${c}${n?' e vira '+NOME_SAN[n]:''}${f=='#'?', xeque-mate':f=='+'?', xeque':''}`).replace(/\b([a-h][1-8])=([DTBC])/g,(_,c,n)=>`${c} e vira ${NOME_SAN[n]}`).replace(/([a-h][1-8])\+/g,'$1, xeque').replace(/([a-h][1-8])#/g,'$1, xeque-mate');
-let falando=null,espFala=null,solto=false;
-function voz(t,forca,m){if(!('speechSynthesis'in self)||mudo()||(!forca&&P()&&!P().cfg.voz))return;if(!solto){espFala=[t,forca,m];return}
- try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(falado(t)),v=speechSynthesis.getVoices(),j=JEITO[m||P()?.tema||'dino']||[1,1];u.lang='pt-BR';const vz=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang));if(vz)u.voice=vz;u.pitch=j[0];u.rate=j[1];falando=u;const fim=()=>{if(falando===u){falando=null;volMus()}};u.onend=u.onerror=fim;setTimeout(fim,1500+t.length*110);volMus();setTimeout(()=>{if(falando===u)speechSynthesis.speak(u)},70)}catch(e){falando=null}}
-const cala=()=>{falando=null;espFala=null;try{speechSynthesis.cancel()}catch(e){}volMus()};
+let falando=null,espFala=null,solto=false,tocando=[],gVoz;
+/* vozes gravadas: [quem grava, pequeno ajuste de tom] para cada mascote */
+const DUBLA={dino:['dora',1.06],mar:['dora',1.03],floresta:['dora',1],espaco:['alex',1.04],medieval:['alex',1],imperios:['alex',.94],classico:['alex',.97],sombra:['alex',.9]},PASTA='vozes/1/';
+const clipes=new Map;
+function clipe(v,k){const u=PASTA+v+'/'+k+'.mp3';if(!clipes.has(u)){if(clipes.size>120)clipes.delete(clipes.keys().next().value);const q=fetch(u).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((r,j)=>AC.decodeAudioData(b,r,j)));q.catch(()=>clipes.delete(u));clipes.set(u,q)}return clipes.get(u)}
+const natural=()=>!noClaude&&(!P()||P().cfg.tipo!='aparelho');
+/* deixa prontas as falas que vêm a seguir, para responder na hora */
+function prepara(ts,m){if(!natural()||mudo()||!audio()||(P()&&!P().cfg.voz))return;const v=(DUBLA[m||P()?.tema]||DUBLA.dino)[0];for(const t of ts)for(const k of(t&&roteiro(t))||[])clipe(v,k).catch(()=>{})}
+async function dubla(ks,m,tok){const[v,tom]=DUBLA[m]||DUBLA.dino,bs=await Promise.all(ks.map(k=>clipe(v,k)));if(falando!==tok)return;if(!gVoz){gVoz=AC.createGain();gVoz.gain.value=1.5;gVoz.connect(AC.destination)}let t=AC.currentTime+.04;for(const b of bs){const s=AC.createBufferSource();s.buffer=b;s.playbackRate.value=tom;s.connect(gVoz);s.start(t);tocando.push(s);t+=b.duration/tom+.1}tok.fim=setTimeout(()=>{if(falando===tok){falando=null;tocando=[];volMus()}},(t-AC.currentTime)*1000)}
+const paraVoz=()=>{for(const s of tocando)try{s.stop()}catch(e){}tocando=[];try{speechSynthesis.cancel()}catch(e){}};
+function voz(t,forca,m){if(mudo()||(!forca&&P()&&!P().cfg.voz))return;if(!solto){espFala=[t,forca,m];return}m=m||P()?.tema||'dino';paraVoz();const tok={};falando=tok;volMus();
+ const ks=natural()&&audio()?roteiro(t):null;if(ks&&!ks.length){falando=null;volMus();return}if(ks)dubla(ks,m,tok).catch(()=>{if(falando===tok)doAparelho(t,m,tok)});else doAparelho(t,m,tok)}
+/* reserva: a melhor voz em português que o aparelho tiver, com entonação por frase */
+const notaVoz=v=>(/pt[-_]BR/i.test(v.lang)?50:/^pt/i.test(v.lang)?20:-99)+(/natural|neural|premium|enhanced|aprimorad|online/i.test(v.name)?30:0)+(/google|luciana|francisca/i.test(v.name)?10:0)-(/eloquence|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(v.name)?25:0);
+function doAparelho(t,m,tok){const fim=()=>{if(falando===tok){falando=null;volMus()}};if(!('speechSynthesis'in self))return fim();try{const v=speechSynthesis.getVoices().map(x=>[notaVoz(x),x]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0])[0]?.[1],j=JEITO[m]||[1,1],l=frasesDe(falado(t));setTimeout(()=>{if(falando!==tok)return;l.forEach((f,i)=>{const u=new SpeechSynthesisUtterance(f),e=/!$/.test(f)?[1.1,1.04]:/\?$/.test(f)?[1.07,.98]:[1,.97];u.lang='pt-BR';if(v)u.voice=v;u.pitch=lim((1+(j[0]-1)*.5)*e[0],.5,1.6);u.rate=j[1]*e[1];if(i==l.length-1)u.onend=u.onerror=fim;tok['u'+i]=u;speechSynthesis.speak(u)})},70);setTimeout(fim,2500+t.length*110)}catch(e){fim()}}
+const cala=()=>{falando=null;espFala=null;paraVoz();volMus()};
+/* guarda todas as falas da voz atual no aparelho */
+async function baixaVozes(ao){const v=(DUBLA[P().tema]||DUBLA.dino)[0],l=[...VOZES];let i=0,ok=0;const um=async()=>{while(i<l.length){const k=l[i++];try{const r=await fetch(PASTA+v+'/'+k+'.mp3');if(r.ok){await r.arrayBuffer();ok++}}catch(e){}ao(ok,l.length)}};await Promise.all([um(),um(),um(),um()]);return ok==l.length}
 /* celulares só liberam som depois do primeiro toque na tela */
 function solta(){if(audio()&&AC.state!='running')AC.resume?.().catch?.(()=>{});if(!solto){solto=true;if('speechSynthesis'in self&&!mudo())try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}catch(e){}if(espFala){const f=espFala;espFala=null;setTimeout(()=>{if(!falando)voz(...f)},350)}}musica()}
 for(const e of['pointerup','keydown','touchend'])addEventListener(e,solta,{capture:true,passive:true});
