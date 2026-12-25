@@ -36,7 +36,7 @@ async function restaura(){const pr=janela(`<h2>Restaurar backup</h2><p>Escolha o
   if(i<0){const j=DB.perfis.findIndex(p=>semelhante(p.nome)==semelhante(b.nome)&&!d.perfis.some(x=>x.id==p.id));if(j>=0&&await janela(`<h2>É a mesma pessoa?</h2><p>Já existe <b>${esc(DB.perfis[j].nome)}</b> neste aparelho, com ${DB.perfis[j].xp} pontos. O backup também tem <b>${esc(b.nome)}</b>, com ${b.xp} pontos.</p>`,[['São pessoas diferentes',0,'claro'],['Sim, juntar',1]]))i=j}
   if(i<0){DB.perfis.push(b);ult=b.id}else{const a=DB.perfis[i],m=mescla(a,b);if(a.id!=b.id&&!d.perfis.some(x=>x!==b&&x.id==b.id)){/* os dois aparelhos passam a usar o mesmo código de jogador */for(const c of DB.copas)c.parts?.forEach(x=>{if(x.pid===a.id)x.pid=b.id});for(const c of DB.tors)for(const z in c.meus)if(c.meus[z]==a.id)c.meus[z]=b.id;if(DB.ativo==a.id)DB.ativo=b.id;m.id=b.id}DB.perfis[i]=m;ult=m.id}n++}
  for(const k of['copas','cartas'])for(const x of d[k]){const i=DB[k].findIndex(y=>y.id==x.id);if(i<0)DB[k].push(x);else if((x.at||0)>(DB[k][i].at||0))DB[k][i]=x}
- for(const x of d.tors)if(!DB.tors.some(y=>y.cod==x.cod))DB.tors.push(x);
+ for(const x of d.tors)if(!DB.tors.some(y=>y.cod==x.cod))DB.tors.push({...x,rest:1});
  N=null;if(!P())DB.ativo=DB.perfis.length==1?ult:null;try{localStorage.setItem(CHAVE,JSON.stringify(DB))}catch(e){aviso('Não consegui salvar neste navegador.');return}som('certo');aviso(n==1?'1 jogador restaurado.':n+' jogadores restaurados.');ir(P()?'eu':'perfis')}
 
 /* os três botões, usados em Eu e na página de backup */
