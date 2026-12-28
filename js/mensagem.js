@@ -1,5 +1,5 @@
 /* Sugestões, reclamações e elogios por e-mail. Nada é enviado sem a pessoa confirmar no próprio e-mail dela. */
-const CORREIO='diariodeaplicacoes@gmail.com';const ASSUNTO='Professor de Xadrez - ',TIPOSM=[['Sugestão','dica','Escreva a sua ideia'],['Reclamação','alerta','Conte o que deu errado'],['Elogio','coracao','Conte do que você gostou']];
+const CORREIO='app.xadrez@gmail.com';const ASSUNTO='Professor de Xadrez - ',TIPOSM=[['Sugestão','dica','Escreva a sua ideia'],['Reclamação','alerta','Conte o que deu errado'],['Elogio','coracao','Conte do que você gostou']];
 /* nome:null usa o nome do perfil até a pessoa mudar ou apagar */
 const msgNova=(nome=null,tel='')=>({tipo:'Sugestão',texto:'',nome,tel,fotos:[]}),nomeM=()=>(MSG.nome??P()?.nome??'').trim();let MSG=msgNova();
 /* as linhas finais (Tipo, Nome, Telefone, Versão) são lidas pela busca diária: nunca são cortadas. O que cede espaço são os dados técnicos */
