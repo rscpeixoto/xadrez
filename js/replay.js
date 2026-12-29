@@ -67,7 +67,7 @@ function analista(j,t){const N=j.lances.length,F=[],q=new Motor.Pos(j.ini);F.pus
 const L_=x=>lim(x,-1200,1200);
 
 /* ---------- tela ---------- */
-ROTAS.replay=async()=>{if(!J?.lances.length)return ir('jogar',true);if(!podeReplay(J))return ir('revisao',true);foco();const p=P(),t=T,j=J,bot=j.o.bot?BOTS[j.o.bot]:null,eu=bot?j.lado:j.eu??null,nomes=j.o.nomes||(j.lado?[bot.n,p.nome]:[p.nome,bot.n]),an=analista(j,t),N=an.N;let k=-1,lado=eu||0,toca=false,so=false,cena=null,vez_=0;
+ROTAS.replay=async()=>{if(!J?.lances.length)return ir('jogar',true);if(!podeReplay(J))return ir('revisao',true);foco();const p=P(),t=T,j=J,bot=botDe(j.o),eu=bot?j.lado:j.eu??null,nomes=j.o.nomes||(j.lado?[bot.n,p.nome]:[p.nome,bot.n]),an=analista(j,t),N=an.N;let k=-1,lado=eu||0,toca=false,so=false,cena=null,vez_=0;
  const quemE=c=>c===eu?'Você':nomes[c],ruim=x=>['impreciso','erro','grave'].includes(x?.c);
  app.innerHTML=topo('Replay do Professor')+`<div class="jogo rep"><div class="pilha" style="gap:9px"><div class="placarR"><span id="nP"></span><div class="medidor" role="img" id="med"><i></i></div><span id="nB"></span></div><div id="tab"></div><div class="linha ctl" id="ctl"></div></div><div class="pilha"><div id="nota"></div><div id="fala"></div><div id="acao" class="pilha"></div><section class="painel pilha" id="cx" style="gap:8px"><div class="linha"><button class="bt claro peq" id="so" aria-pressed="false">Só os momentos importantes</button><button class="bt claro peq" id="vira">${ico('gira')}Virar</button></div><div class="lances lrep" id="ls"></div><p class="peqtxt" id="prog" role="status"></p></section></div></div>`;
  const tab=new Tab($('#tab'),{lado,toque:()=>{}});
