@@ -30,7 +30,7 @@ ROTAS.treino=arg=>{foco();const p=P(),t=T,[modo,sub]=arg.split('-'),terr=modo=='
    if(u==ms[i]||mate){trava=true;ms[i]=u;if(mate)ms.length=i+1;mv1();if(i>=ms.length)return acabou(true);fala('Isso! Continue...','bom');await espera(700);if(!vivo(t))return;mv1();if(i>=ms.length)return acabou(true);trava=false;fala('E agora?','','pensa')}
    else{trava=true;pos.joga(m);tab.set(pos);tab.marca({ult:[Motor.de(m),q]});await errou();await espera(750);if(!vivo(t)||!vidas)return;pos.desfaz();tab.set(pos);tab.marca({ult:ul});trava=false}}
   function acabou(ok){const limpo=ok&&!erros&&!ajuda,s=p.prob;const esp=1/(1+10**((dif-s.r)/400));if(modo!='previ')s.r=lim(s.r+(s.n<15?48:22)*((limpo?1:ok&&erros<2&&!erros?.6:0)-esp),350,2600);s.n++;if(ok)s.feitos.push(id);if(s.feitos.length>1200)s.feitos.splice(0,300);
-   if(ok){s.ok++;conta('prob');if(modo=='previ'){s.previ++;conta('previ')}}if(limpo){s.seq++;s.seqMax=Math.max(s.seqMax,s.seq);ganha(8)}else{s.seq=0;ganha(ok?4:1)}
+   if(ok){s.ok++;conta('prob');soloR(P(),1);if(modo=='previ'){s.previ++;conta('previ')}}if(limpo){s.seq++;s.seqMax=Math.max(s.seqMax,s.seq);ganha(8)}else{s.seq=0;ganha(ok?4:1)}
    if(ok){feito++;serie++;som('certo');festa();fala(limpo&&s.seq>2?`${s.seq} seguidos sem errar! ${frase('acerto')}`:frase('acerto'),'bom','feliz')}else{if(total&&!terr)feito++;fala('Agora você conhece esse golpe. Ele vai aparecer de novo!')}
    salva();st();conquistas();$('#acao').innerHTML=`<button class="bt gde larga" id="pr">${total&&feito>=total?'Ver resultado':'Próximo'}</button>`;$('#pr').onclick=()=>total&&feito>=total?final(true):novo();$('#pr').focus({preventScroll:true})}}
  async function final(ok){if(!vivo(t))return;let h;
