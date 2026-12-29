@@ -126,7 +126,7 @@ function busca(p,d,a,be,ply,nulo){const xq=p.xeque();if(xq&&ply<50)d++;if(d<=0)r
   tk[i]=p.zl;tk2[i]=p.zh;td[i]=d;tf[i]=best>=be?1:best>a0?0:2;tv[i]=best>MATE-200?best+ply:best<-MATE+200?best-ply:best;tm[i]=bm;return best}
 function prep(ms){kil=[];his=new Int32Array(16<<7);nos=0;fimT=Date.now()+ms;para_=false}
 /* melhor lance: {uci,v,d,pv} */
-function pensa(fen,{ms=500,prof=30,hist=[]}={}){const p=new Pos(fen);prep(ms);caminho=hist.slice(0,-1);let ms_=p.legais(),best=ms_[0]||0,bv=0,dd=0;if(!best)return{uci:'',v:p.xeque()?-MATE:0,d:0,pv:[]};
+function pensa(fen,{ms=500,prof=30,hist=[],fora=[]}={}){const p=new Pos(fen);prep(ms);caminho=hist.slice(0,-1);let ms_=p.legais().filter(m=>!fora.includes(uci(m))),best=ms_[0]||0,bv=0,dd=0;if(!best)return{uci:'',v:p.xeque()&&!fora.length?-MATE:0,d:0,pv:[]};
   for(let d=1;d<=prof;d++){let a=-INF,b=0;for(const m of ms_){p.faz(m);let v;if(a==-INF)v=-busca(p,d-1,-INF,-a,1,true);else{v=-busca(p,d-1,-a-1,-a,1,true);if(v>a&&!para_)v=-busca(p,d-1,-INF,-a,1,true)}p.volta();if(para_)break;if(v>a){a=v;b=m}}
     if(b&&(!para_||a>bv)){best=b;if(!para_){bv=a;dd=d}ms_=[b,...ms_.filter(x=>x!=b)]}if(para_||Math.abs(bv)>MATE-100)break}
   const pv=[];p.faz(best);pv.push(uci(best));let k=1;for(let j=0;j<5;j++){const i=p.zl&(TN-1);if(tk[i]!=p.zl||tk2[i]!=p.zh||!tm[i])break;const m=p.legais().find(x=>x==tm[i]);if(!m)break;p.faz(m);pv.push(uci(m));k++}while(k--)p.volta();

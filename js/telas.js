@@ -1,7 +1,7 @@
 /* Rotas, cadastro, início, aulas, perfil e área dos adultos */
 let T=0;const vivo=t=>t===T,app=$('#app'),nav=$('#nav');const ROTAS={};
 /* caminho percorrido, para o botão Voltar */
-let pilha=[],antesSair=null;const passageira=r=>/^(partida|revisao)$/.test(r)&&!J;
+let pilha=[],antesSair=null;const passageira=r=>/^(partida|revisao|replay)$/.test(r)&&!J;
 const tipo=r=>r.split('-')[0];
 function anota(h){if(/^[jvts]=/.test(h))return;const k=pilha.length;if(h=='inicio'){pilha=['inicio'];return}if(pilha[k-1]==h)return;if(pilha[k-2]==h){pilha.pop();return}if(k&&tipo(pilha[k-1])==tipo(h)&&['aula','treino'].includes(tipo(h)))pilha[k-1]=h;else pilha.push(h);if(pilha.length>40)pilha.splice(1,1)}
 async function volta(casa){if(antesSair&&!await antesSair())return;antesSair=null;if(casa){J=null;return ir('inicio')}pilha.pop();while(pilha.length&&passageira(pilha[pilha.length-1]))pilha.pop();const a=pilha[pilha.length-1]||'inicio';ir(a)}
